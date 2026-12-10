@@ -87,10 +87,11 @@ export default async function HubPage() {
       {/* Jugar sin invitación: contra el bot del ajedrez */}
       {hayAjedrez && (
         <>
-          <SeccionTitulo>Jugar solo</SeccionTitulo>
+          <SeccionTitulo>Ajedrez</SeccionTitulo>
           <Card>
             <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
-              Echa una partida de ajedrez contra un bot. Elige entre cinco niveles.
+              Echa una partida de ajedrez contra un bot (cinco niveles) o repasa
+              las que ya has jugado.
             </p>
             {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
             <a
@@ -105,6 +106,19 @@ export default async function HubPage() {
               }}
             >
               🤖 Jugar contra el bot
+            </a>
+            <a
+              href="/ajedrez/partidas"
+              style={{
+                display: "inline-block",
+                margin: "0.4rem 0 0 0.5rem",
+                padding: "0.5rem 0.9rem",
+                borderRadius: 8,
+                background: "var(--superficie-2)",
+                border: "1px solid var(--borde)",
+              }}
+            >
+              📋 Mis partidas y análisis
             </a>
           </Card>
         </>
