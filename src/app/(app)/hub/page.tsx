@@ -93,33 +93,34 @@ export default async function HubPage() {
               Echa una partida de ajedrez contra un bot (cinco niveles) o repasa
               las que ya has jugado.
             </p>
-            {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
-            <a
-              href="/ajedrez/bot"
-              style={{
-                display: "inline-block",
-                padding: "0.5rem 0.9rem",
-                borderRadius: 8,
-                background: "var(--acento-fuerte)",
-                color: "white",
-                fontWeight: 600,
-              }}
-            >
-              🤖 Jugar contra el bot
-            </a>
-            <a
-              href="/ajedrez/partidas"
-              style={{
-                display: "inline-block",
-                margin: "0.4rem 0 0 0.5rem",
-                padding: "0.5rem 0.9rem",
-                borderRadius: 8,
-                background: "var(--superficie-2)",
-                border: "1px solid var(--borde)",
-              }}
-            >
-              📋 Mis partidas y análisis
-            </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
+              <a
+                href="/ajedrez/bot"
+                style={{
+                  display: "inline-block",
+                  padding: "0.5rem 0.9rem",
+                  borderRadius: 8,
+                  background: "var(--acento-fuerte)",
+                  color: "white",
+                  fontWeight: 600,
+                }}
+              >
+                🤖 Jugar contra el bot
+              </a>
+              <a
+                href="/ajedrez/partidas"
+                style={{
+                  display: "inline-block",
+                  padding: "0.5rem 0.9rem",
+                  borderRadius: 8,
+                  background: "var(--superficie-2)",
+                  border: "1px solid var(--borde)",
+                }}
+              >
+                📋 Mis partidas y análisis
+              </a>
+            </div>
           </Card>
         </>
       )}
