@@ -93,12 +93,19 @@ export default async function HubPage() {
               Echa una partida de ajedrez contra un bot (cinco niveles) o repasa
               las que ya has jugado.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(15rem, 100%), 1fr))",
+                gap: "0.5rem",
+                maxWidth: "32rem",
+              }}
+            >
               {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
               <a
                 href="/ajedrez/bot"
                 style={{
-                  display: "inline-block",
+                  textAlign: "center",
                   padding: "0.5rem 0.9rem",
                   borderRadius: 8,
                   background: "var(--acento-fuerte)",
@@ -111,7 +118,7 @@ export default async function HubPage() {
               <a
                 href="/ajedrez/partidas"
                 style={{
-                  display: "inline-block",
+                  textAlign: "center",
                   padding: "0.5rem 0.9rem",
                   borderRadius: 8,
                   background: "var(--superficie-2)",
