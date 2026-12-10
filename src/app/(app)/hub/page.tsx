@@ -138,18 +138,28 @@ export default async function HubPage() {
         <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
           Mira quién va ganando y revisa los enfrentamientos.
         </p>
-        <Link
-          href="/estadisticas"
+        {/* Misma rejilla que los botones del ajedrez: mismo ancho. */}
+        <div
           style={{
-            display: "inline-block",
-            padding: "0.5rem 0.9rem",
-            borderRadius: 8,
-            background: "var(--superficie-2)",
-            border: "1px solid var(--borde)",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(15rem, 100%), 1fr))",
+            gap: "0.5rem",
+            maxWidth: "32rem",
           }}
         >
-          Ver estadísticas y ranking →
-        </Link>
+          <Link
+            href="/estadisticas"
+            style={{
+              textAlign: "center",
+              padding: "0.5rem 0.9rem",
+              borderRadius: 8,
+              background: "var(--superficie-2)",
+              border: "1px solid var(--borde)",
+            }}
+          >
+            Ver estadísticas y ranking →
+          </Link>
+        </div>
       </Card>
 
       {/* 3) Juegos disponibles (plegado por defecto) */}
