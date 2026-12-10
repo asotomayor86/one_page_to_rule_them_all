@@ -194,6 +194,27 @@ await fetch(`${process.env.HUB_URL}/api/rooms/${code}/result`, {
 
 Si prefieres no pasar por el hub, tienes dos alternativas equivalentes:
 
+### 4·1. Partidas contra bots
+
+Se envían a `POST {HUB}/api/games/{slug}/result` (sin sala), desde el backend del
+juego, con el jugador y el bot como participantes:
+
+```json
+{
+  "kind": "ranked",
+  "results": [
+    { "userId": "<id del jugador>", "result": "win" },
+    { "userId": "bot-suribot", "result": "loss" }
+  ]
+}
+```
+
+Ids admitidos, de más fácil a más difícil: `bot-mochibot`, `bot-ziggybot`,
+`bot-suribot`, `bot-freyabot`, `bot-ragnarbot` (definidos en `src/lib/bots.ts`).
+Cualquier otro id que empiece por `bot-` se rechaza. El hub crea el perfil del bot
+la primera vez. En `/estadisticas` estas partidas solo cuentan con el selector
+"Con bots".
+
 ### 4a. Vía Data API (PostgREST)
 
 Con un token con privilegios de escritura (servicio admin), o tras aplicar la

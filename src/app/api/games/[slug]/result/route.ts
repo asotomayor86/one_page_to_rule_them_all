@@ -9,7 +9,8 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, games, matchParticipants, matches } from "@/db";
+import { db, games, matchParticipants, matches, profiles } from "@/db";
+import { BOTS, esBot } from "@/lib/bots";
 import { autorizadoServidorAServidor } from "@/lib/game-auth";
 
 const CORS: Record<string, string> = {
@@ -75,7 +76,21 @@ export async function POST(
     );
   }
 
+  const idsBots = results.map((r) => r.userId).filter(esBot);
+  const bots = BOTS.filter((b) => idsBots.includes(b.id));
+  if (idsBots.some((id) => !bots.some((b) => b.id === id))) {
+    return NextResponse.json({ error: "Bot desconocido" }, { status: 400, headers: CORS });
+  }
+
   try {
+    // El perfil del bot debe existir antes que sus participaciones (FK).
+    if (bots.length > 0) {
+      await db
+        .insert(profiles)
+        .values(bots.map((b) => ({ id: b.id, displayName: b.nombre })))
+        .onConflictDoNothing();
+    }
+
     const [match] = await db
       .insert(matches)
       .values({ gameId: juego.id, roomId: null, kind, notes: notes ?? null })

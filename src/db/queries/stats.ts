@@ -8,6 +8,20 @@ import {
   profiles,
   type MatchKind,
 } from "@/db";
+import { PREFIJO_BOT } from "@/lib/bots";
+
+/**
+ * Sin bots se descarta la partida entera en la que haya jugado uno, no solo su
+ * fila: una victoria contra un bot tampoco cuenta.
+ */
+function filtroBots(conBots: boolean) {
+  return conBots
+    ? undefined
+    : sql`not exists (
+        select 1 from ${matchParticipants} as mp
+        where mp.match_id = ${matches.id} and mp.user_id like ${`${PREFIJO_BOT}%`}
+      )`;
+}
 
 export type FilaRanking = {
   userId: string;
@@ -31,6 +45,7 @@ export type FilaRanking = {
 export async function ranking(
   gameId?: string,
   kind: MatchKind = "ranked",
+  conBots = false,
 ): Promise<FilaRanking[]> {
   const filas = await db
     .select({
@@ -50,9 +65,11 @@ export async function ranking(
     .innerJoin(profiles, eq(profiles.id, matchParticipants.userId))
     .innerJoin(games, eq(games.id, matches.gameId))
     .where(
-      gameId
-        ? and(eq(matches.kind, kind), eq(matches.gameId, gameId))
-        : eq(matches.kind, kind),
+      and(
+        eq(matches.kind, kind),
+        gameId ? eq(matches.gameId, gameId) : undefined,
+        filtroBots(conBots),
+      ),
     )
     .groupBy(profiles.id, profiles.displayName, profiles.nickname);
 
@@ -97,6 +114,7 @@ export async function headToHead(
   userA: string,
   userB: string,
   kind: MatchKind = "ranked",
+  conBots = false,
 ): Promise<ResultadoH2H> {
   const filas = await db
     .select({
@@ -111,6 +129,7 @@ export async function headToHead(
         eq(matches.kind, kind),
         eq(matches.gameId, gameId),
         inArray(matchParticipants.userId, [userA, userB]),
+        filtroBots(conBots),
       ),
     );
 
@@ -154,7 +173,10 @@ export type PartidaHistorial = {
 };
 
 /** Últimas partidas registradas, con sus participantes. */
-export async function historial(limite = 20): Promise<PartidaHistorial[]> {
+export async function historial(
+  limite = 20,
+  conBots = false,
+): Promise<PartidaHistorial[]> {
   const cabeceras = await db
     .select({
       id: matches.id,
@@ -166,6 +188,7 @@ export async function historial(limite = 20): Promise<PartidaHistorial[]> {
     })
     .from(matches)
     .innerJoin(games, eq(games.id, matches.gameId))
+    .where(filtroBots(conBots))
     .orderBy(desc(matches.playedAt))
     .limit(limite);
 

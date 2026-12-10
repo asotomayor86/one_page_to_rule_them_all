@@ -1,7 +1,8 @@
 import "server-only";
-import { asc } from "drizzle-orm";
+import { asc, notLike } from "drizzle-orm";
 import { getAuth } from "@/auth/server";
 import { db, profiles, userGames } from "@/db";
+import { PREFIJO_BOT } from "@/lib/bots";
 
 export type UsuarioAdmin = {
   id: string;
@@ -73,8 +74,11 @@ export async function listarUsuarios(): Promise<ResultadoUsuarios> {
   return { usuarios, error: null };
 }
 
-/** Perfiles simples (id + nombre) para selectores, p. ej. registrar partida. */
-export async function listarPerfiles() {
+/**
+ * Perfiles simples (id + nombre) para selectores, p. ej. registrar partida.
+ * Los bots solo se incluyen si se piden (estadísticas "con bots").
+ */
+export async function listarPerfiles(incluirBots = false) {
   return db
     .select({
       id: profiles.id,
@@ -82,5 +86,6 @@ export async function listarPerfiles() {
       nickname: profiles.nickname,
     })
     .from(profiles)
+    .where(incluirBots ? undefined : notLike(profiles.id, `${PREFIJO_BOT}%`))
     .orderBy(asc(profiles.displayName));
 }

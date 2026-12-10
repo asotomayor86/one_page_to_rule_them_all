@@ -36,6 +36,9 @@ export default async function HubPage() {
 
   const totalPendientes = pendientes.length;
 
+  // El bot solo existe en el ajedrez. Si el juego está oculto, no hay botón.
+  const hayAjedrez = juegos.some((j) => /ajedrez|chess/i.test(`${j.slug} ${j.url}`));
+
   return (
     <>
       <SeccionTitulo>
@@ -79,6 +82,32 @@ export default async function HubPage() {
             <span style={{ color: "#46c98b" }}>■</span> Torneo
           </p>
         </LeagueSection>
+      )}
+
+      {/* Jugar sin invitación: contra el bot del ajedrez */}
+      {hayAjedrez && (
+        <>
+          <SeccionTitulo>Jugar solo</SeccionTitulo>
+          <Card>
+            <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
+              Echa una partida de ajedrez contra un bot. Elige entre cinco niveles.
+            </p>
+            {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
+            <a
+              href="/ajedrez/bot"
+              style={{
+                display: "inline-block",
+                padding: "0.5rem 0.9rem",
+                borderRadius: 8,
+                background: "var(--acento-fuerte)",
+                color: "white",
+                fontWeight: 600,
+              }}
+            >
+              🤖 Jugar contra el bot
+            </a>
+          </Card>
+        </>
       )}
 
       {/* 2) Competición familiar */}

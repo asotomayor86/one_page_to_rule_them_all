@@ -11,7 +11,7 @@ export default async function PartidasPage() {
   const [juegos, perfiles, ultimas] = await Promise.all([
     getAllGames(),
     listarPerfiles(),
-    historial(10),
+    historial(10, true), // el admin ve (y puede borrar) también las de bots
   ]);
 
   const juegosActivos = juegos

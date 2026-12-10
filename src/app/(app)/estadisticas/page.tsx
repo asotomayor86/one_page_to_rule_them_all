@@ -9,7 +9,7 @@ import { Card, SeccionTitulo, estiloCampo } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-type Params = { juego?: string; a?: string; b?: string };
+type Params = { juego?: string; a?: string; b?: string; bots?: string };
 
 export default async function EstadisticasPage({
   searchParams,
@@ -18,13 +18,22 @@ export default async function EstadisticasPage({
 }) {
   const sp = await searchParams;
   const gameId = sp.juego || undefined;
+  const conBots = sp.bots === "1";
+
+  // Enlace a esta página conservando el juego y el selector de bots.
+  const enlace = (juego?: string, bots = conBots) => {
+    const q = new URLSearchParams();
+    if (juego) q.set("juego", juego);
+    if (bots) q.set("bots", "1");
+    return q.size > 0 ? `/estadisticas?${q}` : "/estadisticas";
+  };
 
   const [{ profile }, juegos, perfiles, filas, ultimas] = await Promise.all([
     requireUser(),
     getAllGames(),
-    listarPerfiles(),
-    ranking(gameId),
-    historial(15),
+    listarPerfiles(conBots),
+    ranking(gameId, "ranked", conBots),
+    historial(15, conBots),
   ]);
 
   const juegoActual = juegos.find((j) => j.id === gameId);
@@ -36,7 +45,7 @@ export default async function EstadisticasPage({
   // Head-to-head: requiere juego + dos jugadores distintos.
   const h2h =
     gameId && sp.a && sp.b && sp.a !== sp.b
-      ? await headToHead(gameId, sp.a, sp.b)
+      ? await headToHead(gameId, sp.a, sp.b, "ranked", conBots)
       : null;
 
   const tabStyle = (activo: boolean) => ({
@@ -53,6 +62,16 @@ export default async function EstadisticasPage({
     <>
       <SeccionTitulo>🏆 Ranking</SeccionTitulo>
 
+      {/* Selector de bots: afecta a ranking, cara a cara y partidas recientes */}
+      <div style={{ display: "flex", gap: "0.4rem", paddingBottom: "0.5rem" }}>
+        <Link href={enlace(gameId, false)} style={tabStyle(!conBots)}>
+          Sin bots
+        </Link>
+        <Link href={enlace(gameId, true)} style={tabStyle(conBots)}>
+          🤖 Con bots
+        </Link>
+      </div>
+
       {/* Selector de ámbito: global o por juego */}
       <div
         style={{
@@ -62,13 +81,13 @@ export default async function EstadisticasPage({
           paddingBottom: "0.5rem",
         }}
       >
-        <Link href="/estadisticas" style={tabStyle(!gameId)}>
+        <Link href={enlace()} style={tabStyle(!gameId)}>
           🌍 Global
         </Link>
         {juegos.map((j) => (
           <Link
             key={j.id}
-            href={`/estadisticas?juego=${j.id}`}
+            href={enlace(j.id)}
             style={tabStyle(gameId === j.id)}
           >
             {(j.icon || "🎮") + " " + j.name}
@@ -99,6 +118,7 @@ export default async function EstadisticasPage({
           method="get"
           style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
         >
+          {conBots && <input type="hidden" name="bots" value="1" />}
           <select
             name="juego"
             defaultValue={gameId ?? ""}
