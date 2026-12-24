@@ -57,6 +57,13 @@ const nextConfig: NextConfig = {
           source: "/marvel-trivia/:path*",
           destination: "https://marvel-trivia.vercel.app/marvel-trivia/:path*",
         },
+        // Travelcraft es una web estática con funciones (sin basePath): como Hangman,
+        // se QUITA el prefijo en el destino. Usa rutas relativas y hereda la sesión
+        // del hub reenviando la cookie a /api/auth/get-session.
+        {
+          source: "/travelcraft/:path*",
+          destination: "https://travelcraft-two.vercel.app/:path*",
+        },
       ],
       afterFiles: [],
       fallback: [],
