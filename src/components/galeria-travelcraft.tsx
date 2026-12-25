@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Selfies de un jugador de TravelCraft. Los sirve el propio juego bajo
+ * Colección de un jugador de TravelCraft, igual que «Mi colección» dentro del
+ * juego: todos los países con sus tres niveles, conseguidos o no. La sirve el propio juego bajo
  * /travelcraft (rewrite del hub): el navegador manda la cookie de sesión del hub
  * y el juego comprueba con ella que quien mira tiene cuenta.
  */
@@ -9,10 +10,12 @@ import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui";
 
 type Foto = { id: string; pais: string; nivel: number; puntos: number; fecha: number };
-type Galeria = { fotos: Foto[]; total: number };
+type Galeria = { fotos: Foto[]; paises: { codigo: string; pais: string }[] };
 
 const NIVELES = ["Fácil", "Media", "Difícil"];
 const API = "/travelcraft/api";
+// Proporción de las fotos del juego
+const hueco = { display: "block", width: "100%", aspectRatio: "1080 / 1370", marginBottom: "0.25rem" };
 
 const fecha = (ms: number) =>
   new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms));
@@ -41,63 +44,94 @@ export function GaleriaTravelcraft({ userId }: { userId: string }) {
     if (abierta) dialogo.current?.showModal();
   }, [abierta]);
 
-  if (error || !datos || datos.fotos.length === 0) {
+  if (error || !datos) {
     return (
       <Card>
         <p role="status" style={{ margin: 0, color: "var(--texto-suave)" }}>
           {error
             ? "No se han podido cargar las fotos. Recarga la página para volver a intentarlo."
-            : datos
-              ? "Todavía no hay fotos en esta galería."
-              : "Cargando fotos…"}
+            : "Cargando fotos…"}
         </p>
       </Card>
     );
   }
 
   const puntos = datos.fotos.reduce((n, f) => n + f.puntos, 0);
+  const porId = new Map(datos.fotos.map((f) => [f.id, f]));
+  // Mismo orden que en el juego: primero los países con más fotos y, a igualdad, por nombre.
+  const paises = datos.paises
+    .map((p) => {
+      const niveles = NIVELES.map((_, n) => porId.get(`${p.codigo}-${n}`));
+      return { ...p, niveles, hechas: niveles.filter(Boolean).length };
+    })
+    .sort((a, b) => b.hechas - a.hechas || a.pais.localeCompare(b.pais, "es"));
+  const completos = paises.filter((p) => p.hechas === 3).length;
+
   return (
     <>
-      <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
-        {datos.fotos.length} de {datos.total} fotos · {puntos} {puntos === 1 ? "punto" : "puntos"}
+      <p style={{ margin: "0 0 1rem", color: "var(--texto-suave)" }}>
+        {datos.fotos.length} de {paises.length * 3} fotos · {completos} de {paises.length} países
+        completos · {puntos} {puntos === 1 ? "punto" : "puntos"}
       </p>
       <div
         style={{
           display: "grid",
-          gap: "0.75rem",
-          gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+          gap: "1rem",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(270px, 100%), 1fr))",
         }}
       >
-        {datos.fotos.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setAbierta(f)}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              padding: "0.5rem",
-              border: "1px solid var(--borde)",
-              borderRadius: 10,
-              background: "var(--superficie)",
-              color: "var(--texto)",
-              font: "inherit",
-              textAlign: "left",
-              cursor: "pointer",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- imagen privada: no pasa por el optimizador */}
-            <img
-              src={imagen(f)}
-              alt={`Selfie en ${f.pais}`}
-              loading="lazy"
-              style={{ width: "100%", aspectRatio: "1080 / 1370", objectFit: "cover", borderRadius: 6, display: "block" }}
-            />
-            <span style={{ display: "block", marginTop: "0.4rem", fontWeight: 600 }}>{f.pais}</span>
-            <span style={{ fontSize: "0.8rem", color: "var(--texto-suave)" }}>
-              {NIVELES[f.nivel]} · {"★".repeat(f.nivel + 1)}
-            </span>
-          </button>
+        {paises.map((p) => (
+          <section key={p.codigo}>
+            <h3 style={{ margin: "0 0 0.4rem", fontSize: "0.95rem" }}>
+              {p.pais}
+              {p.hechas === 3 && <span style={{ color: "var(--verde)" }}> · completo</span>}
+            </h3>
+            <div
+              style={{
+                display: "grid",
+                gap: "0.4rem",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              }}
+            >
+              {p.niveles.map((f, n) => (
+                <button
+                  key={n}
+                  type="button"
+                  disabled={!f}
+                  onClick={() => f && setAbierta(f)}
+                  aria-label={`${p.pais}, ${NIVELES[n]}${f ? "" : ": sin conseguir"}`}
+                  style={{
+                    padding: "0 0 0.25rem",
+                    overflow: "hidden",
+                    border: "1px solid var(--borde)",
+                    borderRadius: 10,
+                    background: "var(--superficie)",
+                    color: "var(--texto-suave)",
+                    font: "inherit",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    textAlign: "center",
+                    cursor: f ? "pointer" : "default",
+                  }}
+                >
+                  {f ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- imagen privada: no pasa por el optimizador
+                    <img
+                      src={imagen(f)}
+                      alt=""
+                      loading="lazy"
+                      style={{ ...hueco, objectFit: "cover" }}
+                    />
+                  ) : (
+                    <span aria-hidden="true" style={{ ...hueco, display: "grid", placeItems: "center", fontSize: "1rem" }}>
+                      ?
+                    </span>
+                  )}
+                  {NIVELES[n]}
+                </button>
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 

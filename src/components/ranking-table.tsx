@@ -99,6 +99,7 @@ export function RankingTable({
                 {orden === c.key ? (desc ? " ↓" : " ↑") : ""}
               </th>
             ))}
+            {galeria && <th style={{ ...thStyle, cursor: "default" }}>Galería</th>}
           </tr>
         </thead>
         <tbody>
@@ -121,20 +122,6 @@ export function RankingTable({
                 }}
               >
                 {f.nombre}
-                {galeria && (
-                  <Link
-                    href={`${galeria}/${encodeURIComponent(f.userId)}`}
-                    style={{
-                      display: "block",
-                      fontSize: "0.78rem",
-                      fontWeight: 600,
-                      color: "var(--acento)",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    🖼️ Ver galería
-                  </Link>
-                )}
               </td>
               {!soloPuntos && (
                 <>
@@ -152,6 +139,17 @@ export function RankingTable({
                   {f.puntos[j.id] ?? 0}
                 </td>
               ))}
+              {galeria && (
+                <td style={{ ...tdStyle, whiteSpace: "nowrap" }}>
+                  <Link
+                    href={`${galeria}/${encodeURIComponent(f.userId)}`}
+                    aria-label={`Ver la galería de ${f.nombre}`}
+                    style={{ fontWeight: 600, color: "var(--acento)" }}
+                  >
+                    🖼️ Ver
+                  </Link>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
