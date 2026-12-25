@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   // juegos usan rutas relativas para sus assets (fondo.jpg, etc.) que solo
   // resuelven bien cuando la URL del navegador termina en barra.
   trailingSlash: true,
+  // La página de salas ya no existe: se crean desde los iconos de la portada.
+  // Los juegos (ajedrez, cronos) siguen enlazando a /salas al terminar.
+  async redirects() {
+    return [{ source: "/salas", destination: "/hub/", permanent: false }];
+  },
   // Rewrites a los juegos hijos: gamehub.family/hangman/* y /assemble/* se
   // reenvían internamente a los proyectos correspondientes. Tienen que
   // declararse aquí (no en vercel.json) cuando el framework es Next.js,

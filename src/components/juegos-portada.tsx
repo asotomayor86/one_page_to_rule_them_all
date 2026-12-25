@@ -126,8 +126,7 @@ export function JuegosPortada({
               <>
                 <CreateRoomForm
                   key={vez}
-                  juegos={[juego]}
-                  juegoFijo={juego.id}
+                  juego={juego}
                   perfiles={perfiles}
                   currentUserId={currentUserId}
                 />

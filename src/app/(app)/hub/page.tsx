@@ -53,7 +53,8 @@ export default async function HubPage() {
           <Card>
             <p style={{ margin: 0, color: "var(--texto-suave)" }}>
               No tienes salas ni partidos pendientes. Para jugar, alguien tiene
-              que invitarte desde <Link href="/salas">Salas</Link>, una{" "}
+              que invitarte, o pulsa un juego y abre una sala. También puedes
+              participar en una{" "}
               <Link href="/ligas">Liga</Link> o un{" "}
               <Link href="/torneos">Torneo</Link>.
             </p>
@@ -74,7 +75,13 @@ export default async function HubPage() {
             }}
           >
             {pendientes.map((s) => (
-              <RoomCard key={s.id} sala={s} currentUserId={profile.id} />
+              <RoomCard
+                key={s.id}
+                sala={s}
+                currentUserId={profile.id}
+                // Las de liga y torneo no se cierran a mano.
+                allowClose={!s.leagueId && !s.tournamentId}
+              />
             ))}
           </div>
           <p style={{ margin: "0.2rem 0 0", fontSize: "0.78rem", color: "var(--texto-suave)" }}>

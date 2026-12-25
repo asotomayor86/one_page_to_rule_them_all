@@ -145,7 +145,6 @@ export async function crearSala(
     return { ok: false, mensaje: "No se pudo crear la sala." };
   }
 
-  revalidatePath("/salas");
   revalidatePath("/hub");
   return { ok: true, code, mensaje: `Sala creada. Código: ${code}` };
 }
@@ -272,7 +271,7 @@ export async function crearLiga(
     });
     await db.insert(roomPlayers).values(jugadoresSalas);
 
-    revalidatePath("/salas");
+    revalidatePath("/hub");
     return {
       ok: true,
       mensaje: `Liga «${nombre}» creada con ${partidos.length} partido(s).`,
@@ -472,7 +471,7 @@ export async function cerrarSala(formData: FormData): Promise<void> {
     .set({ status: "closed" })
     .where(and(eq(rooms.id, roomId), eq(rooms.createdBy, user.id)));
 
-  revalidatePath("/salas");
+  revalidatePath("/hub");
 }
 
 // --- Acciones de administración ---------------------------------------------
@@ -486,7 +485,7 @@ export async function cerrarSalaAdmin(formData: FormData): Promise<void> {
   await db.update(rooms).set({ status: "closed" }).where(eq(rooms.id, roomId));
 
   revalidatePath("/admin/salas");
-  revalidatePath("/salas");
+  revalidatePath("/hub");
   revalidatePath("/ligas");
 }
 

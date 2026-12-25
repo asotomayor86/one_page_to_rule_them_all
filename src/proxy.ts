@@ -22,7 +22,6 @@ export default function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/hub/:path*",
-    "/salas/:path*",
     "/ligas/:path*",
     "/torneos/:path*",
     "/estadisticas/:path*",
