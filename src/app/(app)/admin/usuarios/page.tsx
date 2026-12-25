@@ -2,6 +2,7 @@ import { alternarAdmin, alternarPermiso } from "@/actions/admin";
 import { getCurrentUser } from "@/auth/helpers";
 import { listarUsuarios } from "@/db/queries/admin";
 import { getAllGames } from "@/db/queries/games";
+import { InvitarJuegoButton } from "@/components/invitar-juego-button";
 import { InviteForm } from "@/components/invite-form";
 import { DeleteUserButton } from "@/components/delete-user-button";
 import { Aviso, Card, SeccionTitulo } from "@/components/ui";
@@ -14,6 +15,12 @@ export default async function UsuariosPage() {
     getAllGames(),
     getCurrentUser(),
   ]);
+
+  // Juegos a los que se puede invitar: los visibles, el más nuevo primero.
+  const invitables = juegos
+    .filter((j) => j.active)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .map(({ slug, name, description }) => ({ slug, name, description }));
 
   return (
     <>
@@ -119,6 +126,14 @@ export default async function UsuariosPage() {
                 );
               })}
             </div>
+
+            {u.email && (
+              <InvitarJuegoButton
+                nombre={u.name}
+                email={u.email}
+                juegos={invitables}
+              />
+            )}
           </Card>
         ))}
       </div>
