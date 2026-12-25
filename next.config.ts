@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
           source: "/marvel-trivia/:path*",
           destination: "https://marvel-trivia.vercel.app/marvel-trivia/:path*",
         },
+        // Cronos es Next.js con basePath="/cronos": CONSERVAMOS el prefijo en el
+        // destino (sus assets viven en /cronos/_next/...).
+        {
+          source: "/cronos/:path*",
+          destination: "https://cronos-duelo.vercel.app/cronos/:path*",
+        },
         // Travelcraft es una web estática con funciones (sin basePath): como Hangman,
         // se QUITA el prefijo en el destino. Usa rutas relativas y hereda la sesión
         // del hub reenviando la cookie a /api/auth/get-session.

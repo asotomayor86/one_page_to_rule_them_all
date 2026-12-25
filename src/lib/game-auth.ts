@@ -13,6 +13,7 @@ export function autorizadoServidorAServidor(request: Request): boolean {
     process.env.HUB_RESULT_SECRET,
     process.env.HUB_RESULT_SECRET_2,
     process.env.HUB_RESULT_SECRET_3,
+    process.env.HUB_RESULT_SECRET_4,
   ];
   return secretos.some((s) => s && auth === `Bearer ${s}`);
 }

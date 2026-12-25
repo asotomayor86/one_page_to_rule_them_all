@@ -36,8 +36,11 @@ export default async function HubPage() {
 
   const totalPendientes = pendientes.length;
 
-  // El bot solo existe en el ajedrez. Si el juego está oculto, no hay botón.
+  // Partidas contra bots del ajedrez. Si el juego está oculto, no hay botón.
   const hayAjedrez = juegos.some((j) => /ajedrez|chess/i.test(`${j.slug} ${j.url}`));
+
+  // Cronos: contra los mismos bots que el ajedrez, o contra otra persona por sala.
+  const hayCronos = juegos.some((j) => j.slug === "cronos");
 
   // Travelcraft se juega en solitario, sin sala: se entra directamente desde aquí.
   const hayTravelcraft = juegos.some((j) => j.slug === "travelcraft");
@@ -130,6 +133,54 @@ export default async function HubPage() {
               >
                 📋 Mis partidas y análisis
               </a>
+            </div>
+          </Card>
+        </>
+      )}
+
+      {hayCronos && (
+        <>
+          <SeccionTitulo>Cronos</SeccionTitulo>
+          <Card>
+            <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
+              Duelo de cartas contra un bot (cinco niveles) o contra alguien de la
+              familia, creando una sala.
+            </p>
+            {/* Misma rejilla que los botones del ajedrez: mismo ancho. */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(15rem, 100%), 1fr))",
+                gap: "0.5rem",
+                maxWidth: "32rem",
+              }}
+            >
+              {/* <a> y no <Link>: /cronos es otra app, servida por un rewrite. */}
+              <a
+                href="/cronos/?bot=1"
+                style={{
+                  textAlign: "center",
+                  padding: "0.5rem 0.9rem",
+                  borderRadius: 8,
+                  background: "var(--acento-fuerte)",
+                  color: "white",
+                  fontWeight: 600,
+                }}
+              >
+                🤖 Jugar contra el bot
+              </a>
+              <Link
+                href="/salas"
+                style={{
+                  textAlign: "center",
+                  padding: "0.5rem 0.9rem",
+                  borderRadius: 8,
+                  background: "var(--superficie-2)",
+                  border: "1px solid var(--borde)",
+                }}
+              >
+                👥 Crear una sala
+              </Link>
             </div>
           </Card>
         </>

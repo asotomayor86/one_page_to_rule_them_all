@@ -1,5 +1,5 @@
 /**
- * Bots contra los que se puede jugar (hoy, en el ajedrez). Para el hub son
+ * Bots contra los que se puede jugar (hoy, en el ajedrez y en Cronos). Para el hub son
  * jugadores con una fila en `profiles`, así sus partidas entran en las
  * estadísticas, pero no se pueden elegir en salas, ligas ni torneos.
  *

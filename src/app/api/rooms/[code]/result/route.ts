@@ -17,6 +17,7 @@ import {
   rooms,
 } from "@/db";
 import { avanzarTorneo } from "@/db/queries/tournaments";
+import { autorizadoServidorAServidor } from "@/lib/game-auth";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -52,14 +53,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ code: string }> },
 ): Promise<NextResponse> {
-  // Autenticación servidor-a-servidor por secreto compartido. Se aceptan dos
-  // valores para poder dar de alta un juego nuevo sin tener que rotar el secreto
-  // de todos los demás (p. ej. cuando el original quedó como "sensitive" en Vercel
-  // y ya no se puede leer): HUB_RESULT_SECRET (el de siempre) o HUB_RESULT_SECRET_2.
-  const auth = request.headers.get("authorization") ?? "";
-  const secretos = [process.env.HUB_RESULT_SECRET, process.env.HUB_RESULT_SECRET_2];
-  const autorizado = secretos.some((s) => s && auth === `Bearer ${s}`);
-  if (!autorizado) {
+  // Autenticación servidor-a-servidor por secreto compartido (ver lib/game-auth).
+  if (!autorizadoServidorAServidor(request)) {
     return NextResponse.json(
       { error: "No autorizado" },
       { status: 401, headers: CORS },

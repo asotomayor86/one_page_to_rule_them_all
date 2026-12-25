@@ -19,6 +19,11 @@ const PRESENTACIONES: Record<string, string> = {
 📸 Si aciertas, te llevas un selfie con el monumento
 
 ¡Hay 32 países y 96 fotos por conseguir!`,
+  cronos: `Es un duelo de cartas por turnos en el que mezclas Pasado, Presente y Futuro para llegar antes que tu rival a 35 puntos de Cronos.
+
+⏳ Encadenas épocas para sumar más
+💥 Si llegas a 25 de Paradoja, colapsas y pierdes
+🤖 Juegas contra cinco bots o contra alguien de la familia`,
 };
 
 export function textoInvitacion(
