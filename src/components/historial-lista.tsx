@@ -13,6 +13,7 @@ const etiquetaResultado: Record<string, { texto: string; color: string }> = {
 // pero aquí no se trata de "ganar": se informa cuántas acertó, punto.
 const etiquetaPorJuego: Record<string, { texto: string; color: string }> = {
   "marvel-trivia": { texto: "Acertó", color: "var(--verde)" },
+  travelcraft: { texto: "Consiguió una foto", color: "var(--verde)" },
 };
 
 function etiquetaDe(gameSlug: string, result: string) {

@@ -108,7 +108,17 @@ export default async function EstadisticasPage({
             : "Ranking global (todos los juegos)"}{" "}
           · solo partidas oficiales. Toca las cabeceras para ordenar.
         </p>
-        <RankingTable filas={filas} />
+        {/* key: al cambiar de juego se reinicia el orden de la tabla. */}
+        <RankingTable
+          key={gameId ?? "global"}
+          filas={filas}
+          juegosPuntos={(juegoActual ? [juegoActual] : juegos)
+            .filter((j) => !j.tracksWinLoss)
+            .map((j) => ({ id: j.id, name: j.name }))}
+          ordenInicial={juegoActual && !juegoActual.tracksWinLoss ? juegoActual.id : undefined}
+          soloPuntos={juegoActual ? !juegoActual.tracksWinLoss : false}
+          galeria={juegoActual?.slug === "travelcraft" ? "/estadisticas/travelcraft" : undefined}
+        />
       </Card>
 
       {/* Enfrentamiento directo */}

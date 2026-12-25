@@ -31,11 +31,10 @@ export type FilaRanking = {
   derrotas: number;
   empates: number;
   porcentajeVictoria: number; // 0..100
-  // Suma de `score` (p. ej. aciertos de trivia) — juegos sin puntuación
-  // numérica (la mayoría, por turnos) se quedan a 0. Pensado para juegos
-  // individuales tipo Marvel Trivia, donde lo relevante es sumar puntos, no
-  // victorias/derrotas.
-  puntos: number;
+  // Suma de `score` por juego (id del juego → puntos), solo de los juegos de
+  // puntuación (tracksWinLoss = false: Marvel Trivia, TravelCraft...), donde lo
+  // relevante es sumar puntos, no victorias/derrotas. No se mezclan entre sí.
+  puntos: Record<string, number>;
 };
 
 /**
@@ -58,7 +57,6 @@ export async function ranking(
       victorias: sql<number>`count(*) filter (where ${games.tracksWinLoss} and ${matchParticipants.result} = 'win')`,
       derrotas: sql<number>`count(*) filter (where ${games.tracksWinLoss} and ${matchParticipants.result} = 'loss')`,
       empates: sql<number>`count(*) filter (where ${games.tracksWinLoss} and ${matchParticipants.result} = 'draw')`,
-      puntos: sql<number>`coalesce(sum(${matchParticipants.score}), 0)`,
     })
     .from(matchParticipants)
     .innerJoin(matches, eq(matches.id, matchParticipants.matchId))
@@ -73,6 +71,29 @@ export async function ranking(
     )
     .groupBy(profiles.id, profiles.displayName, profiles.nickname);
 
+  const puntuaciones = await db
+    .select({
+      userId: matchParticipants.userId,
+      gameId: matches.gameId,
+      puntos: sql<number>`coalesce(sum(${matchParticipants.score}), 0)`,
+    })
+    .from(matchParticipants)
+    .innerJoin(matches, eq(matches.id, matchParticipants.matchId))
+    .innerJoin(games, eq(games.id, matches.gameId))
+    .where(
+      and(
+        eq(matches.kind, kind),
+        eq(games.tracksWinLoss, false),
+        gameId ? eq(matches.gameId, gameId) : undefined,
+        filtroBots(conBots),
+      ),
+    )
+    .groupBy(matchParticipants.userId, matches.gameId);
+  const puntosDe = new Map<string, Record<string, number>>();
+  for (const p of puntuaciones) {
+    puntosDe.set(p.userId, { ...puntosDe.get(p.userId), [p.gameId]: Number(p.puntos) });
+  }
+
   return filas
     .map((f) => {
       const jugadas = Number(f.jugadas);
@@ -86,7 +107,7 @@ export async function ranking(
         empates: Number(f.empates),
         porcentajeVictoria:
           jugadas > 0 ? Math.round((victorias / jugadas) * 100) : 0,
-        puntos: Number(f.puntos),
+        puntos: puntosDe.get(f.userId) ?? {},
       };
     })
     .sort(

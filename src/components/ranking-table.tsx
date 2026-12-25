@@ -1,12 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { FilaRanking } from "@/db/queries/stats";
 
 type Columna = keyof Pick<
   FilaRanking,
-  "jugadas" | "victorias" | "derrotas" | "empates" | "porcentajeVictoria" | "puntos"
+  "jugadas" | "victorias" | "derrotas" | "empates" | "porcentajeVictoria"
 >;
+
+/** Valor de una columna: estadística general o puntos del juego con ese id. */
+function valor(f: FilaRanking, clave: string): number {
+  const c = columnas.find((x) => x.key === clave);
+  return c ? f[c.key] : (f.puntos[clave] ?? 0);
+}
 
 const columnas: { key: Columna; label: string }[] = [
   { key: "jugadas", label: "PJ" },
@@ -14,16 +21,29 @@ const columnas: { key: Columna; label: string }[] = [
   { key: "derrotas", label: "D" },
   { key: "empates", label: "E" },
   { key: "porcentajeVictoria", label: "% Vic." },
-  // Suma de `score` — solo es != 0 en juegos que registran puntuación
-  // numérica. Por ahora el único es Marvel Trivia, de ahí la etiqueta; si en
-  // el futuro hay más juegos de puntuación, conviene volver a un "Pts"
-  // genérico (o una columna por juego).
-  { key: "puntos", label: "Marvel Trivia" },
 ];
 
-/** Tabla de ranking ordenable (clic en cabeceras). El líder se destaca. */
-export function RankingTable({ filas }: { filas: FilaRanking[] }) {
-  const [orden, setOrden] = useState<Columna>("victorias");
+/**
+ * Tabla de ranking ordenable (clic en cabeceras). El líder se destaca.
+ * `juegosPuntos`: juegos de puntuación, con una columna de puntos cada uno.
+ * `ordenInicial`: columna o id de juego por el que se ordena al entrar.
+ * `soloPuntos`: oculta victorias y derrotas (en un juego de puntos siempre son 0).
+ * `galeria`: ruta base de la galería; si se pasa, cada jugador lleva su enlace.
+ */
+export function RankingTable({
+  filas,
+  juegosPuntos,
+  ordenInicial = "victorias",
+  soloPuntos = false,
+  galeria,
+}: {
+  filas: FilaRanking[];
+  juegosPuntos: { id: string; name: string }[];
+  ordenInicial?: string;
+  soloPuntos?: boolean;
+  galeria?: string;
+}) {
+  const [orden, setOrden] = useState<string>(ordenInicial);
   const [desc, setDesc] = useState(true);
 
   if (filas.length === 0) {
@@ -35,11 +55,11 @@ export function RankingTable({ filas }: { filas: FilaRanking[] }) {
   }
 
   const ordenadas = [...filas].sort((a, b) => {
-    const d = Number(a[orden]) - Number(b[orden]);
+    const d = valor(a, orden) - valor(b, orden);
     return desc ? -d : d;
   });
 
-  function ordenarPor(c: Columna) {
+  function ordenarPor(c: string) {
     if (c === orden) setDesc((v) => !v);
     else {
       setOrden(c);
@@ -68,7 +88,7 @@ export function RankingTable({ filas }: { filas: FilaRanking[] }) {
           <tr style={{ borderBottom: "1px solid var(--borde)" }}>
             <th style={{ ...thStyle, textAlign: "left" }}>#</th>
             <th style={{ ...thStyle, textAlign: "left" }}>Jugador</th>
-            {columnas.map((c) => (
+            {[...(soloPuntos ? [] : columnas), ...juegosPuntos.map((j) => ({ key: j.id, label: j.name }))].map((c) => (
               <th
                 key={c.key}
                 style={thStyle}
@@ -101,7 +121,23 @@ export function RankingTable({ filas }: { filas: FilaRanking[] }) {
                 }}
               >
                 {f.nombre}
+                {galeria && (
+                  <Link
+                    href={`${galeria}/${encodeURIComponent(f.userId)}`}
+                    style={{
+                      display: "block",
+                      fontSize: "0.78rem",
+                      fontWeight: 600,
+                      color: "var(--acento)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    🖼️ Ver galería
+                  </Link>
+                )}
               </td>
+              {!soloPuntos && (
+                <>
               <td style={tdStyle}>{f.jugadas}</td>
               <td style={{ ...tdStyle, color: "var(--verde)" }}>{f.victorias}</td>
               <td style={{ ...tdStyle, color: "var(--rojo)" }}>{f.derrotas}</td>
@@ -109,9 +145,13 @@ export function RankingTable({ filas }: { filas: FilaRanking[] }) {
               <td style={{ ...tdStyle, fontWeight: 600 }}>
                 {f.porcentajeVictoria}%
               </td>
-              <td style={{ ...tdStyle, fontWeight: 600, color: "var(--oro)" }}>
-                {f.puntos}
-              </td>
+                </>
+              )}
+              {juegosPuntos.map((j) => (
+                <td key={j.id} style={{ ...tdStyle, fontWeight: 600, color: "var(--oro)" }}>
+                  {f.puntos[j.id] ?? 0}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

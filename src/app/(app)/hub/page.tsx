@@ -138,7 +138,7 @@ export default async function HubPage() {
       {/* Travelcraft: individual, siempre disponible */}
       {hayTravelcraft && (
         <>
-          <SeccionTitulo>Travelcraft</SeccionTitulo>
+          <SeccionTitulo>TravelCraft</SeccionTitulo>
           <Card>
             <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
               Pinta tu personaje, viaja por el mundo y consigue selfies con
@@ -165,7 +165,7 @@ export default async function HubPage() {
                   fontWeight: 600,
                 }}
               >
-                🌍 Jugar a Travelcraft
+                🌍 Jugar a TravelCraft
               </a>
             </div>
           </Card>
