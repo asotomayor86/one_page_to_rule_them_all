@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Icono de Marvel Trivia">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1040"></stop><stop offset="1" stop-color="#3b0d6e"></stop></linearGradient>
+<linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="110" y1="110" x2="402" y2="402"><stop offset="0" stop-color="#00e5ff"></stop><stop offset="0.5" stop-color="#7c4dff"></stop><stop offset="1" stop-color="#ff2d95"></stop></linearGradient>
+<linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"></stop><stop offset="0.25" stop-color="#7c4dff"></stop><stop offset="0.5" stop-color="#ff2d95"></stop><stop offset="0.75" stop-color="#ffea00"></stop><stop offset="1" stop-color="#00e676"></stop></linearGradient>
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+</defs>
+<rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg)"></rect><circle cx="256" cy="256" r="210" fill="#7c4dff" opacity="0.14"></circle><rect x="24" y="24" width="464" height="464" rx="108" fill="none" stroke="url(#br)" stroke-width="16"></rect>
+<g filter="url(#gl)" stroke-linejoin="round">
+<g transform="rotate(-14 116 206)"><rect x="112" y="150" width="284" height="52" rx="10" fill="#f4f1fb"></rect><path fill="#ff2d95" d="M146 150H184L158 202H120ZM222 150H260L234 202H196ZM298 150H336L310 202H272ZM374 150H386Q396 150 396 160V182L386 202H348Z"></path></g>
+<rect x="112" y="212" width="284" height="178" rx="18" fill="url(#hg)"></rect>
+<path fill="#1a1040" d="M150 278C182 250 230 254 254 276C278 254 326 250 358 278C358 332 298 354 254 316C210 354 150 332 150 278Z"></path>
+<path fill="#f4f1fb" d="M178 286C198 276 220 282 232 300C210 312 184 308 178 286ZM330 286C310 276 288 282 276 300C298 312 324 308 330 286Z"></path>
+<circle cx="372" cy="372" r="50" fill="#ffea00" stroke="#1a1040" stroke-width="10"></circle><path fill="none" stroke="#1a1040" stroke-width="13" stroke-linecap="round" d="M355 360C357 338 391 340 389 362C387 376 372 376 372 386M372 401V402"></path>
+</g></svg>

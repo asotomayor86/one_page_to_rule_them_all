@@ -1,0 +1,146 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { CreateRoomForm } from "@/components/create-room-form";
+import type { JuegoPortada } from "@/lib/iconos-juegos";
+
+/**
+ * Rejilla de iconos de la portada. Los juegos en solitario se abren al pulsar;
+ * los de sala van directos a elegir rivales; y los que tienen los dos modos
+ * preguntan antes si se juega contra la IA o en una sala.
+ */
+export function JuegosPortada({
+  juegos,
+  perfiles,
+  currentUserId,
+}: {
+  juegos: JuegoPortada[];
+  perfiles: { id: string; nombre: string }[];
+  currentUserId: string;
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const [juego, setJuego] = useState<JuegoPortada | null>(null);
+  const [paso, setPaso] = useState<"modo" | "sala">("modo");
+  // Cambia en cada apertura: así el formulario empieza siempre limpio.
+  const [vez, setVez] = useState(0);
+
+  function abrir(j: JuegoPortada) {
+    setJuego(j);
+    setPaso(j.bot && j.sala ? "modo" : "sala");
+    setVez((v) => v + 1);
+    dialogo.current?.showModal();
+  }
+
+  return (
+    <>
+      <ul className="juegos-rejilla">
+        {juegos.map((j) => {
+          const contenido = (
+            <>
+              {j.imagen ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={j.imagen} alt="" width={160} height={160} />
+              ) : (
+                <span className="juego-emoji" aria-hidden="true">
+                  {j.icon || "🎮"}
+                </span>
+              )}
+              <span>{j.name}</span>
+            </>
+          );
+          // <a> y no <Link>: cada juego es otra app, servida por un rewrite.
+          const directo = j.solo ? j.url : j.sala ? null : j.bot;
+          return (
+            <li key={j.id}>
+              {directo ? (
+                <a className="juego-icono" href={directo}>
+                  {contenido}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="juego-icono"
+                  aria-haspopup="dialog"
+                  onClick={() => abrir(j)}
+                >
+                  {contenido}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <dialog
+        ref={dialogo}
+        className="juego-dialogo"
+        aria-labelledby="juego-dialogo-titulo"
+        onClick={(e) => {
+          // Pulsar fuera del panel (el fondo es el propio <dialog>) lo cierra.
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        {juego && (
+          <div className="juego-dialogo-panel">
+            <header>
+              {juego.imagen && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={juego.imagen} alt="" width={56} height={56} />
+              )}
+              <h2 id="juego-dialogo-titulo">{juego.name}</h2>
+              <button
+                type="button"
+                className="juego-cerrar"
+                aria-label="Cerrar"
+                onClick={() => dialogo.current?.close()}
+              >
+                ✕
+              </button>
+            </header>
+
+            {paso === "modo" && juego.bot ? (
+              <>
+                <p>¿Cómo quieres jugar?</p>
+                <a className="juego-modo" data-modo="ia" href={juego.bot}>
+                  Contra la IA
+                </a>
+                <button
+                  type="button"
+                  className="juego-modo"
+                  data-modo="sala"
+                  onClick={() => setPaso("sala")}
+                >
+                  Abrir una sala
+                </button>
+                {juego.extra && (
+                  <a className="juego-extra" href={juego.extra.url}>
+                    {juego.extra.texto}
+                  </a>
+                )}
+              </>
+            ) : (
+              <>
+                <CreateRoomForm
+                  key={vez}
+                  juegos={[juego]}
+                  juegoFijo={juego.id}
+                  perfiles={perfiles}
+                  currentUserId={currentUserId}
+                />
+                {juego.bot && (
+                  <button
+                    type="button"
+                    className="juego-extra"
+                    onClick={() => setPaso("modo")}
+                  >
+                    ← Cambiar de modo
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

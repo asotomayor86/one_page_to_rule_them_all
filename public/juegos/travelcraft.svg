@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Icono de Travelcraft">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1040"></stop><stop offset="1" stop-color="#3b0d6e"></stop></linearGradient>
+<linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="110" y1="110" x2="402" y2="402"><stop offset="0" stop-color="#00e5ff"></stop><stop offset="0.5" stop-color="#7c4dff"></stop><stop offset="1" stop-color="#ff2d95"></stop></linearGradient>
+<linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"></stop><stop offset="0.25" stop-color="#7c4dff"></stop><stop offset="0.5" stop-color="#ff2d95"></stop><stop offset="0.75" stop-color="#ffea00"></stop><stop offset="1" stop-color="#00e676"></stop></linearGradient>
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+</defs>
+<rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg)"></rect><circle cx="256" cy="256" r="210" fill="#7c4dff" opacity="0.14"></circle><rect x="24" y="24" width="464" height="464" rx="108" fill="none" stroke="url(#br)" stroke-width="16"></rect>
+<clipPath id="gc"><circle cx="256" cy="256" r="124"></circle></clipPath>
+<g filter="url(#gl)" stroke-linejoin="round" stroke-linecap="round">
+<path fill="none" stroke="#ffea00" stroke-width="14" transform="rotate(-20 256 256)" d="M88 256A168 46 0 0 1 424 256"></path>
+<circle cx="256" cy="256" r="124" fill="url(#hg)"></circle>
+<g clip-path="url(#gc)">
+<path fill="#00e676" stroke="#00e676" stroke-width="12" d="M214 238L250 228L300 240L322 276L346 282L320 318L312 350L284 384L264 350L262 312L222 304L200 274Z"></path>
+<path fill="#00e676" stroke="#00e676" stroke-width="12" d="M218 204L228 178L256 160L262 128L310 118L400 130V240L352 256L330 222L292 208L262 212L240 196Z"></path>
+<path fill="#00e676" stroke="#00e676" stroke-width="12" d="M120 270L160 286L176 318L152 352L120 350ZM130 170L176 128L196 140L176 172L150 204L120 210Z"></path>
+<path fill="#1a1040" opacity="0.32" d="M330 110A150 150 0 0 1 176 366A124 124 0 0 0 400 330V110Z"></path>
+</g>
+<path fill="none" stroke="#f4f1fb" stroke-width="12" opacity="0.85" d="M151 238A107 107 0 0 1 168 196"></path>
+<g clip-path="url(#gc)"><path fill="none" stroke="#1a1040" stroke-width="30" stroke-linecap="butt" transform="rotate(-20 256 256)" d="M128 286A168 46 0 0 0 384 286"></path></g>
+<path fill="none" stroke="#ffea00" stroke-width="14" transform="rotate(-20 256 256)" d="M88 256A168 46 0 0 0 424 256"></path>
+<path fill="#ff2d95" stroke="#1a1040" stroke-width="10" d="M232 212C204 176 188 160 188 134A44 44 0 0 1 276 134C276 160 260 176 232 212Z"></path><circle cx="232" cy="134" r="16" fill="#f4f1fb"></circle>
+</g></svg>

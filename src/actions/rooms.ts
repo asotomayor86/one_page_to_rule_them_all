@@ -146,6 +146,7 @@ export async function crearSala(
   }
 
   revalidatePath("/salas");
+  revalidatePath("/hub");
   return { ok: true, code, mensaje: `Sala creada. Código: ${code}` };
 }
 

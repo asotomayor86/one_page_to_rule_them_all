@@ -6,17 +6,21 @@ import {
   getLeaguesForUser,
   type Sala,
 } from "@/db/queries/rooms";
+import { listarPerfiles } from "@/db/queries/admin";
 import { getTournamentsForUser } from "@/db/queries/tournaments";
 import { Card, SeccionTitulo } from "@/components/ui";
 import { RoomCard } from "@/components/room-card";
+import { JuegosPortada } from "@/components/juegos-portada";
+import { juegoPortada } from "@/lib/iconos-juegos";
 import { LeagueSection } from "@/components/league-section";
 
 export const dynamic = "force-dynamic";
 
 export default async function HubPage() {
   const { profile } = await requireUser();
-  const [juegos, salas, ligas, torneos] = await Promise.all([
+  const [juegos, perfiles, salas, ligas, torneos] = await Promise.all([
     getGamesForUser(profile.id),
+    listarPerfiles(),
     getRoomsForUser(profile.id),
     getLeaguesForUser(profile.id),
     getTournamentsForUser(profile.id),
@@ -35,15 +39,6 @@ export default async function HubPage() {
   ];
 
   const totalPendientes = pendientes.length;
-
-  // Partidas contra bots del ajedrez. Si el juego está oculto, no hay botón.
-  const hayAjedrez = juegos.some((j) => /ajedrez|chess/i.test(`${j.slug} ${j.url}`));
-
-  // Cronos: contra los mismos bots que el ajedrez, o contra otra persona por sala.
-  const hayCronos = juegos.some((j) => j.slug === "cronos");
-
-  // Travelcraft se juega en solitario, sin sala: se entra directamente desde aquí.
-  const hayTravelcraft = juegos.some((j) => j.slug === "travelcraft");
 
   return (
     <>
@@ -90,146 +85,33 @@ export default async function HubPage() {
         </LeagueSection>
       )}
 
-      {/* Jugar sin invitación: contra el bot del ajedrez */}
-      {hayAjedrez && (
-        <>
-          <SeccionTitulo>Ajedrez</SeccionTitulo>
-          <Card>
-            <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
-              Echa una partida de ajedrez contra un bot (cinco niveles) o repasa
-              las que ya has jugado.
-            </p>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(15rem, 100%), 1fr))",
-                gap: "0.5rem",
-                maxWidth: "32rem",
-              }}
-            >
-              {/* <a> y no <Link>: /ajedrez es otra app, servida por un rewrite. */}
-              <a
-                href="/ajedrez/bot"
-                style={{
-                  textAlign: "center",
-                  padding: "0.5rem 0.9rem",
-                  borderRadius: 8,
-                  background: "var(--acento-fuerte)",
-                  color: "white",
-                  fontWeight: 600,
-                }}
-              >
-                🤖 Jugar contra el bot
-              </a>
-              <a
-                href="/ajedrez/partidas"
-                style={{
-                  textAlign: "center",
-                  padding: "0.5rem 0.9rem",
-                  borderRadius: 8,
-                  background: "var(--superficie-2)",
-                  border: "1px solid var(--borde)",
-                }}
-              >
-                📋 Mis partidas y análisis
-              </a>
-            </div>
-          </Card>
-        </>
+      {/* 2) Juegos: un icono por juego */}
+      <SeccionTitulo>Juegos</SeccionTitulo>
+      {juegos.length === 0 ? (
+        <Card>
+          <p style={{ margin: 0, color: "var(--texto-suave)" }}>
+            Todavía no hay juegos disponibles. Un administrador puede darlos de
+            alta desde el panel de administración.
+          </p>
+        </Card>
+      ) : (
+        <JuegosPortada
+          juegos={juegos.map(juegoPortada)}
+          perfiles={perfiles.map((p) => ({
+            id: p.id,
+            nombre: p.nickname || p.displayName,
+          }))}
+          currentUserId={profile.id}
+        />
       )}
 
-      {hayCronos && (
-        <>
-          <SeccionTitulo>Cronos</SeccionTitulo>
-          <Card>
-            <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
-              Duelo de cartas contra un bot (cinco niveles) o contra alguien de la
-              familia, creando una sala.
-            </p>
-            {/* Misma rejilla que los botones del ajedrez: mismo ancho. */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(15rem, 100%), 1fr))",
-                gap: "0.5rem",
-                maxWidth: "32rem",
-              }}
-            >
-              {/* <a> y no <Link>: /cronos es otra app, servida por un rewrite. */}
-              <a
-                href="/cronos/?bot=1"
-                style={{
-                  textAlign: "center",
-                  padding: "0.5rem 0.9rem",
-                  borderRadius: 8,
-                  background: "var(--acento-fuerte)",
-                  color: "white",
-                  fontWeight: 600,
-                }}
-              >
-                🤖 Jugar contra el bot
-              </a>
-              <Link
-                href="/salas"
-                style={{
-                  textAlign: "center",
-                  padding: "0.5rem 0.9rem",
-                  borderRadius: 8,
-                  background: "var(--superficie-2)",
-                  border: "1px solid var(--borde)",
-                }}
-              >
-                👥 Crear una sala
-              </Link>
-            </div>
-          </Card>
-        </>
-      )}
-
-      {/* Travelcraft: individual, siempre disponible */}
-      {hayTravelcraft && (
-        <>
-          <SeccionTitulo>TravelCraft</SeccionTitulo>
-          <Card>
-            <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
-              Pinta tu personaje, viaja por el mundo y consigue selfies con
-              monumentos acertando preguntas.
-            </p>
-            {/* Misma rejilla que los botones del ajedrez: mismo ancho. */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(min(15rem, 100%), 1fr))",
-                gap: "0.5rem",
-                maxWidth: "32rem",
-              }}
-            >
-              {/* <a> y no <Link>: /travelcraft es otra app, servida por un rewrite. */}
-              <a
-                href="/travelcraft/"
-                style={{
-                  textAlign: "center",
-                  padding: "0.5rem 0.9rem",
-                  borderRadius: 8,
-                  background: "var(--acento-fuerte)",
-                  color: "white",
-                  fontWeight: 600,
-                }}
-              >
-                🌍 Jugar a TravelCraft
-              </a>
-            </div>
-          </Card>
-        </>
-      )}
-
-      {/* 2) Competición familiar */}
+      {/* 3) Competición familiar */}
       <SeccionTitulo>Competición familiar</SeccionTitulo>
       <Card>
         <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
           Mira quién va ganando y revisa los enfrentamientos.
         </p>
-        {/* Misma rejilla que los botones del ajedrez: mismo ancho. */}
+        {/* Misma rejilla que los botones de la portada: mismo ancho. */}
         <div
           style={{
             display: "grid",
@@ -252,59 +134,6 @@ export default async function HubPage() {
           </Link>
         </div>
       </Card>
-
-      {/* 3) Juegos disponibles (plegado por defecto) */}
-      <LeagueSection
-        name="Juegos disponibles"
-        icon="🎮"
-        defaultOpen={false}
-        subtitle={`${juegos.length}`}
-      >
-        {juegos.length === 0 ? (
-          <Card>
-            <p style={{ margin: 0, color: "var(--texto-suave)" }}>
-              Todavía no hay juegos disponibles. Un administrador puede darlos de
-              alta desde el panel de administración.
-            </p>
-          </Card>
-        ) : (
-          <div
-            style={{
-              display: "grid",
-              gap: "0.9rem",
-              gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-            }}
-          >
-            {juegos.map((juego) => (
-              <Card
-                key={juego.id}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.6rem",
-                }}
-              >
-                <div style={{ fontSize: "2rem", lineHeight: 1 }}>
-                  {juego.icon || "🎮"}
-                </div>
-                <div style={{ fontWeight: 700 }}>{juego.name}</div>
-                {juego.description && (
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: "0.85rem",
-                      color: "var(--texto-suave)",
-                      flex: 1,
-                    }}
-                  >
-                    {juego.description}
-                  </p>
-                )}
-              </Card>
-            ))}
-          </div>
-        )}
-      </LeagueSection>
     </>
   );
 }
