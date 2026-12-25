@@ -76,8 +76,8 @@ export default async function EstadisticasPage({
       <div
         style={{
           display: "flex",
+          flexWrap: "wrap",
           gap: "0.4rem",
-          overflowX: "auto",
           paddingBottom: "0.5rem",
         }}
       >

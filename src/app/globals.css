@@ -61,6 +61,9 @@ body::before {
 
 * {
   box-sizing: border-box;
+  /* Barras de desplazamiento finas y en lila, sobre fondo transparente. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 140, 255, 0.45) transparent;
 }
 
 a {
