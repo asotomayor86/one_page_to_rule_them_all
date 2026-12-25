@@ -188,6 +188,7 @@ export async function alternarPermiso(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/admin/usuarios");
+  revalidatePath("/hub");
 }
 
 // --- Crear / editar juego ----------------------------------------------------

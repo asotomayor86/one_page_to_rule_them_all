@@ -97,8 +97,8 @@ export default async function HubPage() {
       {juegos.length === 0 ? (
         <Card>
           <p style={{ margin: 0, color: "var(--texto-suave)" }}>
-            Todavía no hay juegos disponibles. Un administrador puede darlos de
-            alta desde el panel de administración.
+            Todavía no tienes juegos activados. Pídele a un administrador que te
+            dé acceso.
           </p>
         </Card>
       ) : (

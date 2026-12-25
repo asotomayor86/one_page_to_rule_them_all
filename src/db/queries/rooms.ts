@@ -11,6 +11,7 @@ import {
   roomPlayers,
   rooms,
   type RoomStatus,
+  userGames,
 } from "@/db";
 
 export type SalaJugador = {
@@ -410,17 +411,20 @@ export async function getLeagueWinsNeeded(
 }
 
 /**
- * ¿Puede el usuario usar ese juego? Sí si el juego existe y está activo
- * ("visible"). Los juegos activos están disponibles para cualquier usuario
- * autenticado (no se filtra por user_games).
+ * ¿Puede el usuario usar ese juego? Sí si está activo y lo tiene concedido en
+ * /admin/usuarios (mismo criterio que getGamesForUser).
  */
 export async function tieneAccesoAlJuego(
-  _userId: string,
+  userId: string,
   gameId: string,
 ): Promise<boolean> {
   const filas = await db
     .select({ id: games.id })
     .from(games)
+    .innerJoin(
+      userGames,
+      and(eq(userGames.gameId, games.id), eq(userGames.userId, userId)),
+    )
     .where(and(eq(games.id, gameId), eq(games.active, true)))
     .limit(1);
   return filas.length > 0;

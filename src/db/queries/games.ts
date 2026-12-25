@@ -1,19 +1,23 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
-import { db, games, type Game } from "@/db";
+import { and, asc, eq } from "drizzle-orm";
+import { db, games, userGames, type Game } from "@/db";
 
 /**
- * Juegos visibles para un usuario en el hub: TODOS los que están activos. Un
- * juego activo ("visible") es accesible para cualquier usuario autenticado, sin
- * necesidad de un permiso por usuario. Se mantiene el parámetro por compatibilidad
- * con las llamadas existentes (hub, salas, ligas).
+ * Juegos visibles para un usuario en el hub (portada, salas, ligas y torneos):
+ * los activos que tiene concedidos en /admin/usuarios (`user_games`). Se aplica
+ * también a los administradores.
  */
-export async function getGamesForUser(_userId: string): Promise<Game[]> {
-  return db
-    .select()
+export async function getGamesForUser(userId: string): Promise<Game[]> {
+  const filas = await db
+    .select({ game: games })
     .from(games)
+    .innerJoin(
+      userGames,
+      and(eq(userGames.gameId, games.id), eq(userGames.userId, userId)),
+    )
     .where(eq(games.active, true))
     .orderBy(asc(games.name));
+  return filas.map((f) => f.game);
 }
 
 /** Todos los juegos del catálogo (para el panel de admin). */

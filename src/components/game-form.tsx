@@ -93,7 +93,7 @@ export function GameForm({ juego }: { juego?: Game }) {
           name="active"
           defaultChecked={juego?.active ?? true}
         />
-        Activo (visible en el hub)
+        Activo (visible para quien tenga acceso)
       </label>
       <label
         style={{
