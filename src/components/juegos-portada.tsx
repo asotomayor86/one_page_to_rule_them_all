@@ -49,7 +49,10 @@ export function JuegosPortada({
                 {j.sala && <span className="juego-insignia" data-modo="sala">SALA</span>}
                 {j.bot && <span className="juego-insignia" data-modo="ia">IA</span>}
               </span>
-              <span>{j.name}</span>
+              <span>
+                {j.name}
+                {j.prueba && <span className="sr-only"> (sin activar)</span>}
+              </span>
             </>
           );
           // <a> y no <Link>: cada juego es otra app, servida por un rewrite.
@@ -57,13 +60,15 @@ export function JuegosPortada({
           return (
             <li key={j.id}>
               {directo ? (
-                <a className="juego-icono" href={directo}>
+                <a className="juego-icono"
+                  data-prueba={j.prueba || undefined} href={directo}>
                   {contenido}
                 </a>
               ) : (
                 <button
                   type="button"
                   className="juego-icono"
+                  data-prueba={j.prueba || undefined}
                   aria-haspopup="dialog"
                   onClick={() => abrir(j)}
                 >
@@ -89,7 +94,13 @@ export function JuegosPortada({
             <header>
               {juego.imagen && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={juego.imagen} alt="" width={48} height={48} />
+                <img
+                  src={juego.imagen}
+                  alt=""
+                  width={48}
+                  height={48}
+                  data-prueba={juego.prueba || undefined}
+                />
               )}
               <h2 id="juego-dialogo-titulo">{juego.name}</h2>
               <button
@@ -101,6 +112,12 @@ export function JuegosPortada({
                 ✕
               </button>
             </header>
+
+            {juego.prueba && (
+              <p className="juego-aviso-prueba">
+                Juego sin activar: lo ves para probarlo como administrador.
+              </p>
+            )}
 
             {paso === "modo" && juego.bot ? (
               <>

@@ -9,6 +9,7 @@ import {
   games,
   leaguePlayers,
   leagues,
+  profiles,
   roomPlayers,
   rooms,
   tournamentMatches,
@@ -39,6 +40,15 @@ function generarCodigosUnicos(n: number): string[] {
   const set = new Set<string>();
   while (set.size < n) set.add(generarCodigo());
   return [...set];
+}
+
+async function esAdministrador(userId: string): Promise<boolean> {
+  const [p] = await db
+    .select({ isAdmin: profiles.isAdmin })
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
+  return p?.isAdmin ?? false;
 }
 
 const esquema = z.object({
@@ -86,8 +96,12 @@ export async function crearSala(
   // Quita duplicados.
   const jugadores = [...new Set(parsed.data.jugadores)];
 
-  // El creador debe tener acceso al juego.
-  if (!(await tieneAccesoAlJuego(user.id, gameId))) {
+  // El creador debe tener acceso al juego. Un administrador puede abrir sala en
+  // cualquiera, para probar los que aún no están activados.
+  if (
+    !(await tieneAccesoAlJuego(user.id, gameId)) &&
+    !(await esAdministrador(user.id))
+  ) {
     return { ok: false, mensaje: "No tienes acceso a ese juego." };
   }
 

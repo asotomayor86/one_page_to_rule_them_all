@@ -48,9 +48,11 @@ export type JuegoPortada = {
   bot: string | null;
   sala: boolean;
   extra: { texto: string; url: string } | null;
+  /** No activado: solo lo ven los administradores, en color cobre. */
+  prueba: boolean;
 };
 
-export function juegoPortada(j: Game): JuegoPortada {
+export function juegoPortada(j: Game, prueba = false): JuegoPortada {
   const f = FICHAS.find((x) => x.patron.test(`${j.slug} ${j.url}`));
   const solo = f ? !!f.solo : j.maxPlayers === 1;
   return {
@@ -65,5 +67,6 @@ export function juegoPortada(j: Game): JuegoPortada {
     bot: f?.bot ?? null,
     sala: f ? !!f.sala : !solo,
     extra: f?.extra ?? null,
+    prueba,
   };
 }

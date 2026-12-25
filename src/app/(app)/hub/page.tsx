@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/auth/helpers";
-import { getGamesForUser } from "@/db/queries/games";
+import { getAllGames, getGamesForUser } from "@/db/queries/games";
 import {
   getRoomsForUser,
   getLeaguesForUser,
@@ -18,13 +18,18 @@ export const dynamic = "force-dynamic";
 
 export default async function HubPage() {
   const { profile } = await requireUser();
-  const [juegos, perfiles, salas, ligas, torneos] = await Promise.all([
+  const [juegos, catalogo, perfiles, salas, ligas, torneos] = await Promise.all([
     getGamesForUser(profile.id),
+    profile.isAdmin ? getAllGames() : [],
     listarPerfiles(),
     getRoomsForUser(profile.id),
     getLeaguesForUser(profile.id),
     getTournamentsForUser(profile.id),
   ]);
+
+  // Los administradores ven además, en cobre y al final, los juegos que no
+  // tienen activados (inactivos o sin conceder), para poder probarlos.
+  const sinActivar = catalogo.filter((c) => !juegos.some((j) => j.id === c.id));
 
   const soyJugador = (s: Sala) =>
     s.status === "open" && s.jugadores.some((j) => j.userId === profile.id);
@@ -94,7 +99,7 @@ export default async function HubPage() {
 
       {/* 2) Juegos: un icono por juego */}
       <SeccionTitulo>Juegos</SeccionTitulo>
-      {juegos.length === 0 ? (
+      {juegos.length + sinActivar.length === 0 ? (
         <Card>
           <p style={{ margin: 0, color: "var(--texto-suave)" }}>
             Todavía no tienes juegos activados. Pídele a un administrador que te
@@ -103,7 +108,10 @@ export default async function HubPage() {
         </Card>
       ) : (
         <JuegosPortada
-          juegos={juegos.map(juegoPortada)}
+          juegos={[
+            ...juegos.map((j) => juegoPortada(j)),
+            ...sinActivar.map((j) => juegoPortada(j, true)),
+          ]}
           perfiles={perfiles.map((p) => ({
             id: p.id,
             nombre: p.nickname || p.displayName,
