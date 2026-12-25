@@ -229,16 +229,11 @@ a {
 .juegos-rejilla {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 1.25rem 0.5rem;
+  border-radius: 14px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(6.2rem, 30%), 1fr));
-  gap: 1rem 0.75rem;
-}
-@media (min-width: 721px) {
-  .juegos-rejilla {
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: 1.4rem 1rem;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr));
+  gap: 1.35rem 0.4rem;
 }
 .juego-icono {
   width: 100%;
@@ -248,34 +243,77 @@ a {
   background: none;
   color: var(--texto);
   font: inherit;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.15;
   text-align: center;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  border-radius: 18px;
+  gap: 0.6rem;
+  border-radius: 14px;
 }
-.juego-icono img,
-.juego-emoji {
-  width: 100%;
-  max-width: 160px;
-  height: auto;
-  aspect-ratio: 1;
+.juego-marco {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
   transition: transform 0.15s ease;
+}
+.juego-marco img,
+.juego-emoji {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .juego-emoji {
   display: grid;
   place-items: center;
-  font-size: 3rem;
-  border-radius: 22%;
-  background: linear-gradient(135deg, #1a1040, #3b0d6e);
-  border: 3px solid var(--acento);
+  font-size: 1.8rem;
+  border-radius: 23%;
+  background: linear-gradient(#3a2c66, #191130);
+  border: 1px solid #6a5c96;
 }
-.juego-icono:hover img,
-.juego-icono:hover .juego-emoji {
+.juego-insignia {
+  position: absolute;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: var(--fondo);
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.juego-insignia[data-modo="sala"] {
+  top: -6px;
+  right: -8px;
+  color: var(--oro);
+}
+.juego-insignia[data-modo="ia"] {
+  bottom: -6px;
+  left: -8px;
+  color: #b9aeff;
+}
+@media (min-width: 721px) {
+  .juegos-rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 2rem 1rem;
+    padding: 2rem 1.5rem;
+  }
+  .juego-icono {
+    font-size: 1.1rem;
+  }
+  .juego-marco {
+    width: 96px;
+    height: 96px;
+  }
+  .juego-emoji {
+    font-size: 2.8rem;
+  }
+}
+.juego-icono:hover .juego-marco {
   transform: scale(1.05);
 }
 .juego-icono:focus-visible,
@@ -284,8 +322,7 @@ a {
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .juego-icono img,
-  .juego-emoji {
+  .juego-marco {
     transition: none;
   }
 }
@@ -342,15 +379,16 @@ a {
   font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
-  color: #1a1040;
+  color: white;
   cursor: pointer;
 }
 /* Mismos colores que las insignias IA y SALA de los iconos. */
 .juego-modo[data-modo="ia"] {
-  background: #00e5ff;
+  background: var(--acento-fuerte);
 }
 .juego-modo[data-modo="sala"] {
-  background: #ffea00;
+  background: var(--oro);
+  color: #15122b;
 }
 .juego-extra {
   min-height: 44px;

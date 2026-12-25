@@ -33,18 +33,22 @@ export function JuegosPortada({
 
   return (
     <>
-      <ul className="juegos-rejilla">
+      <ul className="juegos-rejilla glass">
         {juegos.map((j) => {
           const contenido = (
             <>
-              {j.imagen ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={j.imagen} alt="" width={160} height={160} />
-              ) : (
-                <span className="juego-emoji" aria-hidden="true">
-                  {j.icon || "🎮"}
-                </span>
-              )}
+              <span className="juego-marco">
+                {j.imagen ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={j.imagen} alt="" width={96} height={96} />
+                ) : (
+                  <span className="juego-emoji" aria-hidden="true">
+                    {j.icon || "🎮"}
+                  </span>
+                )}
+                {j.sala && <span className="juego-insignia" data-modo="sala">SALA</span>}
+                {j.bot && <span className="juego-insignia" data-modo="ia">IA</span>}
+              </span>
               <span>{j.name}</span>
             </>
           );
@@ -85,7 +89,7 @@ export function JuegosPortada({
             <header>
               {juego.imagen && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={juego.imagen} alt="" width={56} height={56} />
+                <img src={juego.imagen} alt="" width={48} height={48} />
               )}
               <h2 id="juego-dialogo-titulo">{juego.name}</h2>
               <button
