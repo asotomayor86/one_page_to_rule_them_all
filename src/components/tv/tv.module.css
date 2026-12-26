@@ -123,6 +123,21 @@
   outline: 4px solid #f5c451;
   outline-offset: 3px;
 }
+.completa {
+  position: fixed;
+  z-index: 9;
+  left: 2vmin;
+  bottom: 2vmin;
+  padding: 0.6em 1em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  background: #1a1330;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(0.95rem, 2vmin, 1.3rem);
+  font-weight: 600;
+  cursor: pointer;
+}
 .pregunta {
   position: fixed;
   inset: 0;

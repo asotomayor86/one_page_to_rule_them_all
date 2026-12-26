@@ -23,6 +23,13 @@ const ANCHO = 1280;
 
 type Estado = "preparando" | "esperando" | "conectado" | "cortado" | "sin-servicio" | "incompatible";
 
+// Algunas teles solo tienen la versión antigua, con prefijo.
+type DocumentoViejo = Document & { webkitFullscreenElement?: Element | null };
+type ElementoViejo = HTMLElement & { webkitRequestFullscreen?: () => void };
+
+const enCompleta = () =>
+  !!(document.fullscreenElement ?? (document as DocumentoViejo).webkitFullscreenElement);
+
 export function PantallaTele() {
   const marco = useRef<HTMLIFrameElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
@@ -32,6 +39,9 @@ export function PantallaTele() {
   const [oculto, setOculto] = useState(false);
   const [aviso, setAviso] = useState("");
   const [pregunta, setPregunta] = useState<{ texto: string; aceptar: () => void } | null>(null);
+  const botonCompleta = useRef<HTMLButtonElement>(null);
+  // null: esta tele no permite pantalla completa.
+  const [completa, setCompleta] = useState<boolean | null>(null);
   const [medida, setMedida] = useState<{ w: number; h: number; e: number } | null>(null);
 
   useEffect(() => {
@@ -43,6 +53,19 @@ export function PantallaTele() {
     medir();
     addEventListener("resize", medir);
     return () => removeEventListener("resize", medir);
+  }, []);
+
+  useEffect(() => {
+    const raiz = document.documentElement as ElementoViejo;
+    if (!raiz.requestFullscreen && !raiz.webkitRequestFullscreen) return;
+    const mirar = () => setCompleta(enCompleta());
+    mirar();
+    document.addEventListener("fullscreenchange", mirar);
+    document.addEventListener("webkitfullscreenchange", mirar);
+    return () => {
+      document.removeEventListener("fullscreenchange", mirar);
+      document.removeEventListener("webkitfullscreenchange", mirar);
+    };
   }, []);
 
   useEffect(() => {
@@ -196,6 +219,25 @@ export function PantallaTele() {
     };
   }, []);
 
+  /**
+   * El navegador solo la concede con una pulsación real en la tele. Si llega del
+   * móvil, deja el botón enfocado para que baste con OK en el mando.
+   */
+  async function ponerCompleta() {
+    const raiz = document.documentElement as ElementoViejo;
+    try {
+      if (raiz.requestFullscreen) await raiz.requestFullscreen({ navigationUI: "hide" });
+      else raiz.webkitRequestFullscreen?.();
+    } catch {
+      // Se comprueba abajo, igual que en las teles que no avisan del fallo.
+    }
+    setTimeout(() => {
+      if (enCompleta()) return;
+      botonCompleta.current?.focus();
+      setAviso("Pulsa OK en el mando de la tele para poner la pantalla completa.");
+    }, 500);
+  }
+
   function salir() {
     try {
       sessionStorage.setItem(SIN_TELE, "1");
@@ -240,7 +282,17 @@ export function PantallaTele() {
               <p>{mensaje}</p>
               {!pequeno && (
                 <div className={css.botones}>
-                  <button type="button" autoFocus onClick={() => setOculto(true)}>
+                  {completa === false && (
+                    <button
+                      ref={botonCompleta}
+                      type="button"
+                      autoFocus
+                      onClick={() => void ponerCompleta()}
+                    >
+                      Pantalla completa
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setOculto(true)}>
                     Seguir sin móvil
                   </button>
                   <button type="button" onClick={salir}>
@@ -251,6 +303,17 @@ export function PantallaTele() {
             </div>
           </div>
         </section>
+      )}
+
+      {completa === false && (conectado || pequeno) && (
+        <button
+          ref={botonCompleta}
+          type="button"
+          className={css.completa}
+          onClick={() => void ponerCompleta()}
+        >
+          Pantalla completa
+        </button>
       )}
 
       {pregunta && (
