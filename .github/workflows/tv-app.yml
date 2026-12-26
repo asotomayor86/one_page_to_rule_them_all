@@ -21,26 +21,25 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        continue-on-error: true
         with:
           api-level: 34
           target: android-tv
           arch: x86
           profile: tv_1080p
-          script: |
-            adb install tv-app/salida/gamehub-tv.apk
-            adb shell am start -W -n family.gamehub.tv/.PantallaActivity
-            sleep 40
-            adb exec-out screencap -p > tv-app/salida/captura.png
-            adb shell dumpsys webviewupdate | grep -i "current webview" || true
-            adb shell pidof family.gamehub.tv
-            adb logcat -d | grep -iE "chromium.*console|AndroidRuntime" | tail -20 || true
+          script: ./tv-app/probar.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba
+          path: |
+            tv-app/salida/captura.png
+            tv-app/salida/registro.txt
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd tv-app/salida
-          gh release create "tv-${{ github.run_number }}" gamehub-tv.apk $(ls captura.png 2>/dev/null) \
+          gh release create "tv-${{ github.run_number }}" gamehub-tv.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "GameHub para la tele 1.${{ github.run_number }}" \
             --notes "Fire TV (Fire OS) y Android TV. Descarga corta: gamehub.family/apk"

@@ -227,7 +227,7 @@ export function PantallaTele() {
 
   /**
    * El navegador solo la concede con una pulsación real en la tele. Si llega del
-   * móvil, deja el botón enfocado para que baste con OK en el mando.
+   * móvil, deja el botón enfocado para que baste con el botón central del mando.
    */
   async function ponerCompleta() {
     const raiz = document.documentElement as ElementoViejo;
@@ -240,7 +240,7 @@ export function PantallaTele() {
     setTimeout(() => {
       if (enCompleta()) return;
       botonCompleta.current?.focus();
-      setAviso("Pulsa OK en el mando de la tele para poner la pantalla completa.");
+      setAviso("Pulsa el botón central del mando de la tele (el de aceptar) para poner la pantalla completa.");
     }, 500);
   }
 
