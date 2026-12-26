@@ -11,6 +11,7 @@ import { getTournamentsForUser } from "@/db/queries/tournaments";
 import { Card, SeccionTitulo } from "@/components/ui";
 import { RoomCard } from "@/components/room-card";
 import { JuegosPortada } from "@/components/juegos-portada";
+import { PresentacionBots } from "@/components/presentacion-bots";
 import { juegoPortada } from "@/lib/iconos-juegos";
 import { LeagueSection } from "@/components/league-section";
 
@@ -120,7 +121,15 @@ export default async function HubPage() {
         />
       )}
 
-      {/* 3) Competición familiar */}
+      {/* 3) Los bots, si hay algún juego en el que retarlos */}
+      {[...juegos, ...sinActivar].some((j) => juegoPortada(j).bot) && (
+        <>
+          <SeccionTitulo>Los bots</SeccionTitulo>
+          <PresentacionBots />
+        </>
+      )}
+
+      {/* 4) Competición familiar */}
       <SeccionTitulo>Competición familiar</SeccionTitulo>
       <Card>
         <p style={{ margin: "0 0 0.75rem", color: "var(--texto-suave)" }}>
