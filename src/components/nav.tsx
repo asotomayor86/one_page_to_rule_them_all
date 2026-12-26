@@ -16,6 +16,7 @@ const enlaces = [
   { href: "/ligas", label: "Ligas" },
   { href: "/torneos", label: "Torneos" },
   { href: "/estadisticas", label: "Estadísticas" },
+  { href: "/bots", label: "Bots" },
   { href: "/perfil", label: "Perfil" },
 ];
 

@@ -414,3 +414,104 @@ a {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* --- Presentación de los bots (/bots) --- */
+.bots-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.bot-ficha {
+  border-radius: 18px;
+  overflow: hidden;
+  display: grid;
+}
+.bot-ficha img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 17rem;
+  margin: 1rem auto 0;
+}
+.bot-ficha > div {
+  padding: 1rem 1.1rem 1.2rem;
+}
+.bot-ficha h3 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--bot);
+}
+.bot-ficha p {
+  margin: 0.6rem 0 0;
+  max-width: 38rem;
+}
+.bot-ficha .bot-nivel {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+.bot-nivel span {
+  display: flex;
+  gap: 4px;
+}
+.bot-nivel i {
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.bot-nivel i[data-on] {
+  background: var(--bot);
+}
+.bot-ficha .bot-lema {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.bot-ficha dl {
+  margin: 0.9rem 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.8rem;
+  font-size: 0.95rem;
+}
+.bot-ficha dt {
+  font-weight: 700;
+}
+.bot-ficha dd {
+  margin: 0;
+  color: var(--texto-suave);
+}
+.bots-retar {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+.bots-retar a {
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--acento-fuerte);
+  color: white;
+  font-weight: 700;
+  text-align: center;
+}
+@media (min-width: 721px) {
+  .bot-ficha {
+    grid-template-columns: 15rem 1fr;
+    align-items: center;
+  }
+  .bot-ficha img {
+    margin: 0;
+    padding: 1rem 0 1rem 1rem;
+  }
+  .bot-ficha > div {
+    padding: 1.2rem 1.6rem;
+  }
+}

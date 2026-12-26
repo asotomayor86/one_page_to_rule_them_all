@@ -23,6 +23,7 @@ export const config = {
   matcher: [
     "/hub/:path*",
     "/ligas/:path*",
+    "/bots/",
     "/torneos/:path*",
     "/estadisticas/:path*",
     "/admin/:path*",
