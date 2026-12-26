@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
+import { DetectorTele } from "@/components/tv/detector-tele";
 
 // Tipografía condensada (estética Assemble).
 const barlow = Barlow_Semi_Condensed({
@@ -49,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="es" className={barlow.variable}>
       <body>
+        <DetectorTele />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

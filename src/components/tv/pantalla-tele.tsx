@@ -1,0 +1,297 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { DataConnection, Peer } from "peerjs";
+import {
+  idPeer,
+  LATIDO_MS,
+  nuevoSecreto,
+  opcionesPeer,
+  SIN_LATIDO_MS,
+  SIN_TELE,
+  esSecreto,
+  type DeMovil,
+  type DeTele,
+} from "@/lib/tv/enlace";
+import { Raton } from "@/lib/tv/raton";
+import css from "./tv.module.css";
+
+const GUARDADO = "gamehub-tele";
+// Ancho con el que se dibuja el hub; en teles más anchas se amplía, para que se
+// lea desde el sofá.
+const ANCHO = 1280;
+
+type Estado = "preparando" | "esperando" | "conectado" | "cortado" | "sin-servicio" | "incompatible";
+
+export function PantallaTele() {
+  const marco = useRef<HTMLIFrameElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
+  const escala = useRef(1);
+  const [estado, setEstado] = useState<Estado>("preparando");
+  const [qr, setQr] = useState("");
+  const [oculto, setOculto] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const [pregunta, setPregunta] = useState<{ texto: string; aceptar: () => void } | null>(null);
+  const [medida, setMedida] = useState<{ w: number; h: number; e: number } | null>(null);
+
+  useEffect(() => {
+    const medir = () => {
+      const e = Math.max(1, innerWidth / ANCHO);
+      escala.current = e;
+      setMedida({ w: innerWidth / e, h: innerHeight / e, e });
+    };
+    medir();
+    addEventListener("resize", medir);
+    return () => removeEventListener("resize", medir);
+  }, []);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(""), 6000);
+    return () => clearTimeout(t);
+  }, [aviso]);
+
+  useEffect(() => {
+    if (!window.RTCPeerConnection || !window.PointerEvent) {
+      setEstado("incompatible");
+      return;
+    }
+    let vivo = true;
+    let peer: Peer | null = null;
+    let movil: DataConnection | null = null;
+    let latido = 0;
+    let intentos = 0;
+    let espera: ReturnType<typeof setTimeout> | undefined;
+
+    const enviar = (d: DeTele) => {
+      if (movil?.open) movil.send(d);
+    };
+    const raton = new Raton(marco.current!, () => escala.current, {
+      campo: (c) => enviar({ t: "campo", ...c }),
+      opciones: (o) => enviar({ t: "opciones", ...o }),
+      cierra: () => enviar({ t: "cierra" }),
+      aviso: setAviso,
+      confirmar: (texto, aceptar) => setPregunta({ texto, aceptar }),
+    });
+    const pintar = () => {
+      const c = cursor.current;
+      if (!c) return;
+      c.style.transform = `translate(${raton.x}px, ${raton.y}px)`;
+      c.dataset.pulsable = String(raton.pulsable);
+    };
+    const desconectar = () => {
+      raton.soltar();
+      movil = null;
+      if (vivo) setEstado("cortado");
+    };
+    const num = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? n : 0);
+
+    const recibir = (d: DeMovil) => {
+      latido = Date.now();
+      switch (d?.t) {
+        case "mueve":
+          raton.mover(num(d.x) * escala.current, num(d.y) * escala.current);
+          return pintar();
+        case "rueda":
+          return raton.rodar(num(d.y) * escala.current);
+        case "abajo":
+          if (cursor.current) cursor.current.dataset.abajo = "true";
+          return raton.abajo();
+        case "arriba":
+          if (cursor.current) cursor.current.dataset.abajo = "false";
+          return raton.arriba();
+        case "clic":
+          return raton.clic();
+        case "inicio":
+          if (marco.current) marco.current.src = "/hub/";
+          return enviar({ t: "cierra" });
+        case "texto":
+          return raton.escribir(String(d.valor).slice(0, 5000));
+        case "intro":
+          return raton.intro();
+        case "opcion":
+          return raton.elegir(num(d.i));
+        case "p":
+          return enviar({ t: "p" });
+      }
+    };
+
+    // El mismo secreto al recargar la tele: el móvil se vuelve a enganchar solo.
+    let secreto = "";
+    try {
+      secreto = sessionStorage.getItem(GUARDADO) ?? "";
+    } catch {}
+    if (!esSecreto(secreto)) secreto = nuevoSecreto();
+
+    async function abrir() {
+      const [{ Peer: P }, QR] = await Promise.all([import("peerjs"), import("qrcode")]);
+      if (!vivo) return;
+      try {
+        sessionStorage.setItem(GUARDADO, secreto);
+      } catch {}
+      const p = (peer = new P(idPeer(secreto), opcionesPeer()));
+      p.on("open", async () => {
+        intentos = 0;
+        const url = `${location.origin}/mando/#${secreto}`;
+        const img = await QR.toDataURL(url, {
+          width: 640,
+          margin: 2,
+          color: { dark: "#15122b", light: "#ffffff" },
+        });
+        if (!vivo || p !== peer) return;
+        setQr(img);
+        setEstado((e) => (e === "conectado" || e === "cortado" ? e : "esperando"));
+      });
+      p.on("disconnected", () => {
+        setTimeout(() => vivo && p === peer && !p.destroyed && p.reconnect(), 1500);
+      });
+      p.on("error", (e) => {
+        if (!vivo || p !== peer || movil?.open) return;
+        // Al recargar, el servicio tarda unos segundos en soltar el nombre viejo.
+        if (e.type === "unavailable-id" && ++intentos > 6) secreto = nuevoSecreto();
+        else if (e.type !== "unavailable-id") setEstado("sin-servicio");
+        p.destroy();
+        clearTimeout(espera);
+        espera = setTimeout(() => void abrir(), 3000);
+      });
+      p.on("connection", (con) => {
+        con.on("open", () => {
+          if (movil && movil !== con) {
+            const viejo = movil;
+            enviar({ t: "sustituido" });
+            setTimeout(() => viejo.close(), 300);
+            raton.soltar();
+          }
+          movil = con;
+          latido = Date.now();
+          enviar({ t: "p" });
+          setEstado("conectado");
+          setOculto(false);
+          pintar();
+        });
+        con.on("data", (d) => {
+          if (con === movil) recibir(d as DeMovil);
+        });
+        con.on("close", () => {
+          if (con === movil) desconectar();
+        });
+      });
+    }
+    abrir().catch(() => vivo && setEstado("sin-servicio"));
+
+    const vigila = setInterval(() => {
+      raton.ventana(); // deja lista cada página nueva del iframe
+      if (movil && Date.now() - latido > SIN_LATIDO_MS) {
+        const viejo = movil;
+        desconectar();
+        viejo.close();
+      }
+    }, LATIDO_MS / 5);
+
+    return () => {
+      vivo = false;
+      clearInterval(vigila);
+      clearTimeout(espera);
+      peer?.destroy();
+    };
+  }, []);
+
+  function salir() {
+    try {
+      sessionStorage.setItem(SIN_TELE, "1");
+    } catch {}
+    location.href = "/hub/";
+  }
+
+  const conectado = estado === "conectado";
+  const pequeno = estado === "cortado" || oculto;
+  const mensaje = {
+    preparando: "Preparando el código…",
+    esperando: "Escanea el código con la cámara y mueve el cursor de la tele desde el móvil.",
+    conectado: "",
+    cortado: "Móvil desconectado. Desbloquéalo o escanea de nuevo.",
+    "sin-servicio": "No hay conexión con el servicio de emparejamiento. Lo sigo intentando…",
+    incompatible: "El navegador de esta tele no permite conectar el móvil. Usa el mando o un ratón.",
+  }[estado];
+
+  return (
+    <main className={css.tele}>
+      <iframe
+        ref={marco}
+        src="/hub/"
+        title="Hub de Juegos"
+        allow="autoplay; fullscreen"
+        style={
+          medida
+            ? { width: medida.w, height: medida.h, transform: `scale(${medida.e})` }
+            : undefined
+        }
+      />
+
+      {!conectado && (
+        <section className={pequeno ? css.esquina : css.portada} aria-live="polite">
+          <div className={css.tarjeta}>
+            {qr && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={qr} alt="Código QR para usar el móvil como ratón" />
+            )}
+            <div>
+              {!pequeno && <h1>Usa el móvil como ratón</h1>}
+              <p>{mensaje}</p>
+              {!pequeno && (
+                <div className={css.botones}>
+                  <button type="button" autoFocus onClick={() => setOculto(true)}>
+                    Seguir sin móvil
+                  </button>
+                  <button type="button" onClick={salir}>
+                    Salir del modo tele
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {pregunta && (
+        <section className={css.pregunta} role="alertdialog" aria-label="Confirmar">
+          <div>
+            <p>{pregunta.texto}</p>
+            <div className={css.botones}>
+              <button type="button" onClick={() => setPregunta(null)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPregunta(null);
+                  pregunta.aceptar();
+                }}
+              >
+                Aceptar
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {aviso && (
+        <p className={css.aviso} role="status">
+          {aviso}
+        </p>
+      )}
+
+      <div ref={cursor} className={css.cursor} hidden={!conectado} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="40" height="40">
+          <path
+            d="M2 2l7.2 18.5 2.6-7.7 7.7-2.6z"
+            fill="#fff"
+            stroke="#15122b"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+    </main>
+  );
+}
