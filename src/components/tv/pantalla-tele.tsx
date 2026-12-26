@@ -17,8 +17,8 @@ import { Raton } from "@/lib/tv/raton";
 import css from "./tv.module.css";
 
 const GUARDADO = "gamehub-tele";
-// Ancho con el que se dibuja el hub; en teles más anchas se amplía, para que se
-// lea desde el sofá.
+// Ancho con el que se dibuja el hub, sea cual sea el de la tele: en una de 1920 se
+// amplía para leerlo desde el sofá, y en un Fire TV (que dice medir 960) se reduce.
 const ANCHO = 1280;
 
 type Estado = "preparando" | "esperando" | "conectado" | "cortado" | "sin-servicio" | "incompatible";
@@ -42,11 +42,12 @@ export function PantallaTele() {
   const botonCompleta = useRef<HTMLButtonElement>(null);
   // null: esta tele no permite pantalla completa.
   const [completa, setCompleta] = useState<boolean | null>(null);
+  const [enApp, setEnApp] = useState(false);
   const [medida, setMedida] = useState<{ w: number; h: number; e: number } | null>(null);
 
   useEffect(() => {
     const medir = () => {
-      const e = Math.max(1, innerWidth / ANCHO);
+      const e = innerWidth / ANCHO;
       escala.current = e;
       setMedida({ w: innerWidth / e, h: innerHeight / e, e });
     };
@@ -56,6 +57,11 @@ export function PantallaTele() {
   }, []);
 
   useEffect(() => {
+    // La app de tele ya va a pantalla completa.
+    if (/GameHubTV/.test(navigator.userAgent)) {
+      setEnApp(true);
+      return;
+    }
     const raiz = document.documentElement as ElementoViejo;
     if (!raiz.requestFullscreen && !raiz.webkitRequestFullscreen) return;
     const mirar = () => setCompleta(enCompleta());
@@ -292,12 +298,14 @@ export function PantallaTele() {
                       Pantalla completa
                     </button>
                   )}
-                  <button type="button" onClick={() => setOculto(true)}>
+                  <button type="button" autoFocus={enApp} onClick={() => setOculto(true)}>
                     Seguir sin móvil
                   </button>
-                  <button type="button" onClick={salir}>
-                    Salir del modo tele
-                  </button>
+                  {!enApp && (
+                    <button type="button" onClick={salir}>
+                      Salir del modo tele
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -345,7 +353,7 @@ export function PantallaTele() {
       )}
 
       <div ref={cursor} className={css.cursor} hidden={!conectado} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="40" height="40">
+        <svg viewBox="0 0 24 24">
           <path
             d="M2 2l7.2 18.5 2.6-7.7 7.7-2.6z"
             fill="#fff"

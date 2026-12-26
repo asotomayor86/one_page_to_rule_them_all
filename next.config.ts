@@ -9,7 +9,17 @@ const nextConfig: NextConfig = {
   // La página de salas ya no existe: se crean desde los iconos de la portada.
   // Los juegos (ajedrez, cronos) siguen enlazando a /salas al terminar.
   async redirects() {
-    return [{ source: "/salas", destination: "/hub/", permanent: false }];
+    return [
+      { source: "/salas", destination: "/hub/", permanent: false },
+      // App para Fire TV y Android TV (carpeta tv-app): dirección corta para
+      // escribirla con el mando.
+      {
+        source: "/apk",
+        destination:
+          "https://github.com/asotomayor86/one_page_to_rule_them_all/releases/latest/download/gamehub-tv.apk",
+        permanent: false,
+      },
+    ];
   },
   // Rewrites a los juegos hijos: gamehub.family/hangman/* y /assemble/* se
   // reenvían internamente a los proyectos correspondientes. Tienen que

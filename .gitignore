@@ -36,3 +36,6 @@ yarn-error.log*
 
 # Build artifact de TypeScript
 tsconfig.tsbuildinfo
+
+# App de tele
+tv-app/salida/
