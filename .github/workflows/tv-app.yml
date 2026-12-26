@@ -39,7 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd tv-app/salida
-          gh release create "tv-${{ github.run_number }}" gamehub-tv.apk \
+          gh release create "tv-${{ github.run_number }}" gamehub-tv.apk captura.png \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "GameHub para la tele 1.${{ github.run_number }}" \
             --notes "Fire TV (Fire OS) y Android TV. Descarga corta: gamehub.family/apk"
