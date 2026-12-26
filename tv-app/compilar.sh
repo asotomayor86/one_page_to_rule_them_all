@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION="${1:-1}"
-HERRAMIENTAS="$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- - | sort -V | tail -1)"
+HERRAMIENTAS="$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- '-rc' | sort -V | tail -1)"
 PLATAFORMA="$ANDROID_HOME/platforms/android-34/android.jar"
 rm -rf salida && mkdir -p salida/clases salida/dex
 
@@ -27,6 +27,6 @@ keytool -genkeypair -keystore salida/clave.jks -storepass "$CLAVE" -keypass "$CL
   -alias gamehub -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=GameHub" 2>/dev/null
 "$HERRAMIENTAS/apksigner" sign --ks salida/clave.jks --ks-pass "pass:$CLAVE" \
   --out salida/gamehub-tv.apk salida/alineada.apk
-"$HERRAMIENTAS/apksigner" verify --verbose salida/gamehub-tv.apk | head -5
+"$HERRAMIENTAS/apksigner" verify --verbose salida/gamehub-tv.apk | sed -n '1,5p'
 rm -f salida/clave.jks
-"$HERRAMIENTAS/aapt2" dump badging salida/gamehub-tv.apk | head -8
+"$HERRAMIENTAS/aapt2" dump badging salida/gamehub-tv.apk | sed -n '1,8p'
