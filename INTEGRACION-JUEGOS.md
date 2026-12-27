@@ -26,6 +26,18 @@ marca con «Party en la tele» en `/admin/juegos` y en la portada lleva las insi
   juego no pide sesión ni identidad.
 - **Resultados:** no se envía ni se guarda nada. El hub no ofrece salas, ligas ni
   torneos para estos juegos y rechaza sus resultados (`409`).
+- **Salir y volver al GameHub:** igual en todos. Copia `src/salida.js` de `bolos_tv`
+  (es el mismo archivo en todos los juegos party; si cambia, se copia a los demás).
+  - *Tele:* abajo a la izquierda, «Volver al GameHub» y «Abrir otra sala». Siempre a la
+    vista en la pantalla de espera; durante la partida salen con ↓ y se van solos a los
+    7 segundos o con ↑. Deja libre esa esquina en la pantalla de espera.
+  - *Móvil:* botón «Menú» arriba a la izquierda en cuanto se conecta. El menú empieza por
+    «Volver al juego», sigue con lo propio del juego y termina con «Volver al GameHub»,
+    «Abrir otra sala» y «Dejar de usar este móvil». Antes de conectar, enlace «Ir al
+    GameHub».
+  - A media partida, volver o cambiar de sala pide una segunda pulsación.
+  - Si lo pide el móvil, la tele y ese móvil vuelven juntos; los demás móviles ven «La
+    tele ha vuelto al GameHub».
 - **Pantalla:** el icono abre el juego en la tele (`/tv` o la app). El móvil deja de
   ser el ratón del hub y pasa a ser el mando del juego, con el QR del propio juego.
 - **Dominio:** debe servirse bajo `gamehub.family/<slug>` con un rewrite en
