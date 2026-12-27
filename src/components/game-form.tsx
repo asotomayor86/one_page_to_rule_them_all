@@ -114,6 +114,21 @@ export function GameForm({ juego }: { juego?: Game }) {
           Puntos)
         </span>
       </label>
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          fontSize: "0.9rem",
+        }}
+      >
+        <input type="checkbox" name="party" defaultChecked={juego?.party ?? false} />
+        Party en la tele
+        <span style={{ color: "var(--texto-suave)", fontSize: "0.8rem" }}>
+          (jugadores sin cuenta; no usa salas, ligas ni torneos y no guarda
+          resultados)
+        </span>
+      </label>
       <button
         type="submit"
         disabled={enviando}

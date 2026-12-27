@@ -16,6 +16,23 @@ sienta a quienes están en la lista de la sala. Al terminar, escribe el resultad
 
 ---
 
+## Juegos party (en la tele): sin integración
+
+Un juego **party** es una sesión casual en la tele: se abre, se juega y se cierra. Se
+marca con «Party en la tele» en `/admin/juegos` y en la portada lleva las insignias
+**PARTY** y **TV**. Referencia: `bolos_tv`.
+
+- **Jugadores:** se crean dentro del juego, sin relación con los usuarios del hub. El
+  juego no pide sesión ni identidad.
+- **Resultados:** no se envía ni se guarda nada. El hub no ofrece salas, ligas ni
+  torneos para estos juegos y rechaza sus resultados (`409`).
+- **Pantalla:** el icono abre el juego en la tele (`/tv` o la app). El móvil deja de
+  ser el ratón del hub y pasa a ser el mando del juego, con el QR del propio juego.
+- **Dominio:** debe servirse bajo `gamehub.family/<slug>` con un rewrite en
+  `next.config.ts`; en otro dominio, la tele no deja abrirlo dentro del hub.
+
+El resto de este documento es para los juegos que **sí** compiten.
+
 ## 1. Variables de entorno del juego
 
 ```bash

@@ -71,6 +71,13 @@
       "when": 1786470919542,
       "tag": "0009_purple_professor_monster",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798367642190,
+      "tag": "0010_juegos_party",
+      "breakpoints": true
     }
   ]
 }

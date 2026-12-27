@@ -65,7 +65,7 @@ export async function POST(
   const { kind, notes, results } = parsed.data;
 
   const [juego] = await db
-    .select({ id: games.id, active: games.active })
+    .select({ id: games.id, active: games.active, party: games.party })
     .from(games)
     .where(eq(games.slug, slug))
     .limit(1);
@@ -73,6 +73,13 @@ export async function POST(
     return NextResponse.json(
       { error: "Juego no encontrado o inactivo" },
       { status: 404, headers: CORS },
+    );
+  }
+
+  if (juego.party) {
+    return NextResponse.json(
+      { error: "Los juegos party no guardan resultados en el hub" },
+      { status: 409, headers: CORS },
     );
   }
 

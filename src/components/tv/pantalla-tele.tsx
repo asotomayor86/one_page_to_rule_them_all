@@ -10,6 +10,7 @@ import {
   LATIDO_MS,
   nuevoSecreto,
   opcionesPeer,
+  RUTA_PARTY,
   SIN_LATIDO_MS,
   SIN_TELE,
   esSecreto,
@@ -41,6 +42,8 @@ export function PantallaTele() {
   const [qr, setQr] = useState("");
   const [codigo, setCodigo] = useState("");
   const [oculto, setOculto] = useState(false);
+  // Con un juego party abierto, el móvil es su mando: nada nuestro encima.
+  const [enParty, setEnParty] = useState(false);
   const [aviso, setAviso] = useState("");
   const [pregunta, setPregunta] = useState<{ texto: string; aceptar: () => void } | null>(null);
   const botonCompleta = useRef<HTMLButtonElement>(null);
@@ -241,7 +244,11 @@ export function PantallaTele() {
     void abrirCodigo().catch(() => {});
 
     const vigila = setInterval(() => {
-      raton.ventana(); // deja lista cada página nueva del iframe
+      const w = raton.ventana(); // deja lista cada página nueva del iframe
+      try {
+        const ruta = sessionStorage.getItem(RUTA_PARTY);
+        setEnParty(!!ruta && !!w && w.location.pathname.startsWith(ruta));
+      } catch {}
       if (movil) {
         if (porCodigo) cerrarCodigo();
       } else if (porCodigo && Date.now() - creado > CADUCA_CODIGO_MS) cerrarCodigo();
@@ -313,7 +320,7 @@ export function PantallaTele() {
         }
       />
 
-      {!conectado && (
+      {!conectado && !(enParty && pequeno) && (
         <section className={pequeno ? css.esquina : css.portada} aria-live="polite">
           <div className={css.tarjeta}>
             {qr && (
@@ -359,7 +366,7 @@ export function PantallaTele() {
         </section>
       )}
 
-      {completa === false && (conectado || pequeno) && (
+      {completa === false && !enParty && (conectado || pequeno) && (
         <button
           ref={botonCompleta}
           type="button"

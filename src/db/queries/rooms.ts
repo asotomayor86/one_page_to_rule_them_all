@@ -411,8 +411,8 @@ export async function getLeagueWinsNeeded(
 }
 
 /**
- * ¿Puede el usuario usar ese juego? Sí si está activo y lo tiene concedido en
- * /admin/usuarios (mismo criterio que getGamesForUser).
+ * ¿Puede el usuario abrir sala, liga o torneo de ese juego? Sí si está activo, lo
+ * tiene concedido en /admin/usuarios y no es party (esos no compiten).
  */
 export async function tieneAccesoAlJuego(
   userId: string,
@@ -425,7 +425,9 @@ export async function tieneAccesoAlJuego(
       userGames,
       and(eq(userGames.gameId, games.id), eq(userGames.userId, userId)),
     )
-    .where(and(eq(games.id, gameId), eq(games.active, true)))
+    .where(
+      and(eq(games.id, gameId), eq(games.active, true), eq(games.party, false)),
+    )
     .limit(1);
   return filas.length > 0;
 }

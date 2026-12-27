@@ -107,10 +107,13 @@ export async function crearSala(
 
   // No superar el máximo de jugadores del juego (si está definido).
   const [juego] = await db
-    .select({ maxPlayers: games.maxPlayers })
+    .select({ maxPlayers: games.maxPlayers, party: games.party })
     .from(games)
     .where(eq(games.id, gameId))
     .limit(1);
+  if (juego?.party) {
+    return { ok: false, mensaje: "Los juegos party se abren en la tele, sin sala." };
+  }
   if (juego?.maxPlayers != null && jugadores.length > juego.maxPlayers) {
     return {
       ok: false,

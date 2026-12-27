@@ -72,6 +72,11 @@ const nextConfig: NextConfig = {
           source: "/marvel-trivia/:path*",
           destination: "https://marvel-trivia.vercel.app/marvel-trivia/:path*",
         },
+        // Bolos (juego party) es estático y usa rutas relativas: se QUITA el prefijo.
+        {
+          source: "/bolos/:path*",
+          destination: "https://bolos-tv.vercel.app/:path*",
+        },
         // Cronos es Next.js con basePath="/cronos": CONSERVAMOS el prefijo en el
         // destino (sus assets viven en /cronos/_next/...).
         {

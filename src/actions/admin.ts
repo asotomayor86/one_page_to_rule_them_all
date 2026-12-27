@@ -230,6 +230,8 @@ const esquemaJuego = z.object({
   // Cuenta victorias/derrotas/partidas jugadas en el ranking. Se desmarca para
   // juegos de puntuación (p. ej. Marvel Trivia): solo suman "Puntos".
   tracksWinLoss: z.coerce.boolean(),
+  // Party: se juega en la tele y no guarda nada en el hub.
+  party: z.coerce.boolean(),
   // Máx. jugadores: vacío = sin límite; si se indica, entre 2 y 64.
   maxPlayers: z.preprocess(
     (v) => (v === "" || v == null ? null : v),
@@ -259,6 +261,7 @@ export async function guardarJuego(
     active: formData.get("active") === "on" || formData.get("active") === "true",
     tracksWinLoss:
       formData.get("tracksWinLoss") === "on" || formData.get("tracksWinLoss") === "true",
+    party: formData.get("party") === "on",
     maxPlayers: formData.get("maxPlayers"),
   });
   if (!parsed.success) {
@@ -350,6 +353,15 @@ export async function registrarPartida(
     return { ok: false, mensaje: parsed.error.issues[0]?.message };
   }
   const { gameId, kind, notes, participantes } = parsed.data;
+
+  const [juego] = await db
+    .select({ party: games.party })
+    .from(games)
+    .where(eq(games.id, gameId))
+    .limit(1);
+  if (!juego || juego.party) {
+    return { ok: false, mensaje: "Los juegos party no guardan resultados" };
+  }
 
   // Inserta la cabecera y, si algo falla con los participantes, la deshace
   // (neon-http no tiene transacciones interactivas).

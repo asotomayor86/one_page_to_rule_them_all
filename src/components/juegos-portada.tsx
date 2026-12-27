@@ -2,12 +2,14 @@
 
 import { useRef, useState } from "react";
 import { CreateRoomForm } from "@/components/create-room-form";
+import { esTele, RUTA_PARTY } from "@/lib/tv/enlace";
 import type { JuegoPortada } from "@/lib/iconos-juegos";
 
 /**
  * Rejilla de iconos de la portada. Los juegos en solitario se abren al pulsar;
  * los de sala van directos a elegir rivales; y los que tienen los dos modos
- * preguntan antes si se juega contra la IA o en una sala.
+ * preguntan antes si se juega contra la IA o en una sala. Los party se abren
+ * directamente en la tele; en otra pantalla, se explica cómo.
  */
 export function JuegosPortada({
   juegos,
@@ -20,13 +22,25 @@ export function JuegosPortada({
 }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const [juego, setJuego] = useState<JuegoPortada | null>(null);
-  const [paso, setPaso] = useState<"modo" | "sala">("modo");
+  const [paso, setPaso] = useState<"modo" | "sala" | "party">("modo");
   // Cambia en cada apertura: así el formulario empieza siempre limpio.
   const [vez, setVez] = useState(0);
 
+  function abrirParty(j: JuegoPortada) {
+    try {
+      // La pantalla de la tele (/tv) lo lee para no tapar el juego con su QR: el
+      // móvil deja de ser ratón y pasa a ser el mando del juego.
+      sessionStorage.setItem(RUTA_PARTY, new URL(j.url, location.href).pathname);
+    } catch {}
+    location.href = j.url;
+  }
+
   function abrir(j: JuegoPortada) {
+    if (j.party && (window.top !== window.self || esTele(navigator.userAgent))) {
+      return abrirParty(j);
+    }
     setJuego(j);
-    setPaso(j.bot && j.sala ? "modo" : "sala");
+    setPaso(j.party ? "party" : j.bot && j.sala ? "modo" : "sala");
     setVez((v) => v + 1);
     dialogo.current?.showModal();
   }
@@ -48,6 +62,12 @@ export function JuegosPortada({
                 )}
                 {j.sala && <span className="juego-insignia" data-modo="sala">SALA</span>}
                 {j.bot && <span className="juego-insignia" data-modo="ia">IA</span>}
+                {j.party && (
+                  <>
+                    <span className="juego-insignia" data-modo="party">PARTY</span>
+                    <span className="juego-insignia" data-modo="tv">TV</span>
+                  </>
+                )}
               </span>
               <span>
                 {j.name}
@@ -119,7 +139,30 @@ export function JuegosPortada({
               </p>
             )}
 
-            {paso === "modo" && juego.bot ? (
+            {paso === "party" ? (
+              <>
+                <p>
+                  <strong>Se juega en la tele.</strong> Abre allí{" "}
+                  <strong>gamehub.family/tv</strong> o la app GameHub y pulsa este
+                  mismo icono.
+                </p>
+                <p>
+                  Los jugadores se apuntan en el momento, sin cuenta. Al terminar no se
+                  guarda nada.
+                </p>
+                <button
+                  type="button"
+                  className="juego-modo"
+                  data-modo="party"
+                  onClick={() => abrirParty(juego)}
+                >
+                  Abrir en esta pantalla
+                </button>
+                <p className="juego-nota">
+                  Útil con un portátil conectado a la tele.
+                </p>
+              </>
+            ) : paso === "modo" && juego.bot ? (
               <>
                 <p>¿Cómo quieres jugar?</p>
                 <a className="juego-modo" data-modo="ia" href={juego.bot}>

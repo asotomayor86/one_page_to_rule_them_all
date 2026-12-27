@@ -1,0 +1,1 @@
+ALTER TABLE "games" ADD COLUMN "party" boolean DEFAULT false NOT NULL;

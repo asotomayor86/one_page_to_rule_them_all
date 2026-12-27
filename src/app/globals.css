@@ -299,6 +299,16 @@ a {
   left: -8px;
   color: #b9aeff;
 }
+.juego-insignia[data-modo="party"] {
+  top: -6px;
+  right: -8px;
+  color: #ff9cc6;
+}
+.juego-insignia[data-modo="tv"] {
+  bottom: -6px;
+  left: -8px;
+  color: #6fe0d2;
+}
 @media (min-width: 721px) {
   .juegos-rejilla {
     grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
@@ -402,6 +412,16 @@ a {
 .juego-modo[data-modo="sala"] {
   background: var(--oro);
   color: #15122b;
+}
+.juego-modo[data-modo="party"] {
+  background: #ff9cc6;
+  color: #15122b;
+}
+.juego-dialogo-panel .juego-nota {
+  margin-top: -0.3rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--texto-suave);
 }
 .juego-extra {
   min-height: 44px;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/auth/helpers";
-import { getAllGames } from "@/db/queries/games";
+import { getCompetitiveGames } from "@/db/queries/games";
 import { listarPerfiles } from "@/db/queries/admin";
 import { headToHead, historial, ranking } from "@/db/queries/stats";
 import { RankingTable } from "@/components/ranking-table";
@@ -30,7 +30,7 @@ export default async function EstadisticasPage({
 
   const [{ profile }, juegos, perfiles, filas, ultimas] = await Promise.all([
     requireUser(),
-    getAllGames(),
+    getCompetitiveGames(),
     listarPerfiles(conBots),
     ranking(gameId, "ranked", conBots),
     historial(15, conBots),

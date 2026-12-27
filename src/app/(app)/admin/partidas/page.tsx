@@ -1,4 +1,4 @@
-import { getAllGames } from "@/db/queries/games";
+import { getCompetitiveGames } from "@/db/queries/games";
 import { listarPerfiles } from "@/db/queries/admin";
 import { historial } from "@/db/queries/stats";
 import { MatchForm } from "@/components/match-form";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PartidasPage() {
   const [juegos, perfiles, ultimas] = await Promise.all([
-    getAllGames(),
+    getCompetitiveGames(),
     listarPerfiles(),
     historial(10, true), // el admin ve (y puede borrar) también las de bots
   ]);

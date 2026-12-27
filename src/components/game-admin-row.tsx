@@ -28,6 +28,19 @@ export function GameAdminRow({ juego }: { juego: Game }) {
         <strong style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {juego.name}
         </strong>
+        {juego.party && (
+          <span
+            style={{
+              fontSize: "0.7rem",
+              color: "#ff9cc6",
+              border: "1px solid currentColor",
+              borderRadius: 6,
+              padding: "0 0.4rem",
+            }}
+          >
+            party
+          </span>
+        )}
         {!juego.active && (
           <span
             style={{

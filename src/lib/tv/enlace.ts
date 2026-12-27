@@ -70,5 +70,8 @@ export function esTele(ua: string): boolean {
   );
 }
 
+/** Ruta del juego party abierto en esta pestaña. */
+export const RUTA_PARTY = "gamehub-party";
+
 /** Marca de esta pestaña: el usuario ha salido del modo tele. */
 export const SIN_TELE = "gamehub-sin-tele";

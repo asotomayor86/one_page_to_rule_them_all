@@ -107,6 +107,9 @@ export const games = pgTable(
     // suman "Puntos" (sum(score)), no distorsionan el % de victorias de
     // juegos por turnos con los que no tiene sentido compararlos.
     tracksWinLoss: boolean("tracks_win_loss").notNull().default(true),
+    // Juego "party": se juega en la tele con jugadores que se crean en el propio
+    // juego, sin cuenta del hub. Sin salas, ligas, torneos ni resultados.
+    party: boolean("party").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -8,6 +8,8 @@ import type { Game } from "@/db";
  *  - solo: se juega en solitario; el icono abre el juego.
  *  - bot:  dirección para jugar contra la IA.
  *  - sala: se juega contra otras personas; hay que crear una sala.
+ *
+ * Los juegos party (campo del catálogo) no usan estos modos: se abren en la tele.
  */
 type Ficha = {
   patron: RegExp;
@@ -34,6 +36,7 @@ const FICHAS: Ficha[] = [
   { patron: /monopoly/i, imagen: "monopoly", sala: true },
   { patron: /murcia/i, imagen: "murciakingdom", sala: true },
   { patron: /polysotopia/i, imagen: "polysotopia", sala: true },
+  { patron: /bolos/i, imagen: "bolos" },
 ];
 
 export type JuegoPortada = {
@@ -48,13 +51,15 @@ export type JuegoPortada = {
   bot: string | null;
   sala: boolean;
   extra: { texto: string; url: string } | null;
+  /** Se juega en la tele, con jugadores sin cuenta y sin guardar resultados. */
+  party: boolean;
   /** No activado: solo lo ven los administradores, en color cobre. */
   prueba: boolean;
 };
 
 export function juegoPortada(j: Game, prueba = false): JuegoPortada {
   const f = FICHAS.find((x) => x.patron.test(`${j.slug} ${j.url}`));
-  const solo = f ? !!f.solo : j.maxPlayers === 1;
+  const solo = !j.party && (f ? !!f.solo : j.maxPlayers === 1);
   return {
     id: j.id,
     name: j.name,
@@ -64,9 +69,10 @@ export function juegoPortada(j: Game, prueba = false): JuegoPortada {
     tracksWinLoss: j.tracksWinLoss,
     imagen: f ? `/juegos/${f.imagen}.svg` : null,
     solo,
-    bot: f?.bot ?? null,
-    sala: f ? !!f.sala : !solo,
+    bot: (!j.party && f?.bot) || null,
+    sala: !j.party && (f ? !!f.sala : !solo),
     extra: f?.extra ?? null,
+    party: j.party,
     prueba,
   };
 }

@@ -1,5 +1,5 @@
 import { requireUser } from "@/auth/helpers";
-import { getGamesForUser } from "@/db/queries/games";
+import { getCompetitiveGamesForUser } from "@/db/queries/games";
 import { getTournamentsForUser } from "@/db/queries/tournaments";
 import { listarPerfiles } from "@/db/queries/admin";
 import { CreateTournamentForm } from "@/components/create-tournament-form";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function TorneosPage() {
   const { profile } = await requireUser();
   const [juegos, perfiles, torneos] = await Promise.all([
-    getGamesForUser(profile.id),
+    getCompetitiveGamesForUser(profile.id),
     listarPerfiles(),
     getTournamentsForUser(profile.id),
   ]);
