@@ -77,6 +77,11 @@ const nextConfig: NextConfig = {
           source: "/bolos/:path*",
           destination: "https://bolos-tv.vercel.app/:path*",
         },
+        // Bingo (juego party): igual que bolos. Ojo: bingo-tv.vercel.app es de otra persona.
+        {
+          source: "/bingo/:path*",
+          destination: "https://bingo-tv-pearl.vercel.app/:path*",
+        },
         // Cronos es Next.js con basePath="/cronos": CONSERVAMOS el prefijo en el
         // destino (sus assets viven en /cronos/_next/...).
         {
