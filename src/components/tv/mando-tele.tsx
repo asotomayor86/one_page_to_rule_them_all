@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { DataConnection, Peer } from "peerjs";
 import {
   esSecreto,
+  idCodigo,
   idPeer,
+  LARGO_CODIGO,
+  limpiarCodigo,
   LATIDO_MS,
   opcionesPeer,
   SIN_LATIDO_MS,
@@ -141,6 +144,47 @@ export function MandoTele() {
     };
   }, [intento]);
 
+  // Entrar con el código corto: pide el secreto a la tele y sigue como con el QR.
+  const [codigo, setCodigo] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [fallo, setFallo] = useState("");
+  async function entrarConCodigo() {
+    setBuscando(true);
+    setFallo("");
+    const { Peer: P } = await import("peerjs");
+    const p = new P(opcionesPeer());
+    let fin = false;
+    const acabar = (texto: string) => {
+      if (fin) return;
+      fin = true;
+      clearTimeout(limite);
+      setTimeout(() => p.destroy(), 200);
+      setBuscando(false);
+      setFallo(texto);
+    };
+    const limite = setTimeout(
+      () => acabar("La tele no responde. Comprueba que los dos estáis en la misma wifi."),
+      12000,
+    );
+    p.on("error", (e) =>
+      acabar(
+        e.type === "peer-unavailable"
+          ? "No encuentro ese código. Mira en la tele si ha cambiado."
+          : "No se ha podido conectar. Vuelve a intentarlo.",
+      ),
+    );
+    p.on("open", () => {
+      p.connect(idCodigo(codigo), { reliable: true }).on("data", (d) => {
+        const m = d as DeTele;
+        if (m?.t !== "secreto" || !esSecreto(m.secreto)) return;
+        history.replaceState(null, "", `#${m.secreto}`);
+        acabar("");
+        setEstado("conectando");
+        setIntento((n) => n + 1);
+      });
+    });
+  }
+
   function acumular(x: number, y: number, rueda: number) {
     const p = pendiente.current;
     p.x += x;
@@ -205,15 +249,41 @@ export function MandoTele() {
             ? "Conectando con la tele…"
             : estado === "sustituido"
               ? "Otro móvil maneja ahora la tele"
-              : "Escanea el código de la tele"}
+              : "Conecta con la tele"}
         </h1>
         <p>
           {estado === "conectando"
             ? detalle
             : estado === "sustituido"
               ? "Puedes recuperar el control cuando quieras."
-              : "Abre gamehub.family/tv en la tele y escanea el código QR con la cámara."}
+              : "Escribe el código que aparece en la tele, debajo de «Usa el móvil como ratón»."}
         </p>
+        {estado === "sin-codigo" && (
+          <form
+            className={css.entrada}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (codigo.length === LARGO_CODIGO && !buscando) void entrarConCodigo();
+            }}
+          >
+            <input
+              aria-label="Código de la tele"
+              value={codigo}
+              onChange={(e) => setCodigo(limpiarCodigo(e.target.value))}
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              placeholder="ABC234"
+            />
+            <button type="submit" disabled={codigo.length < LARGO_CODIGO || buscando}>
+              {buscando ? "Conectando…" : "Conectar"}
+            </button>
+            <p role="alert">{fallo}</p>
+          </form>
+        )}
         {estado === "sustituido" && (
           <button
             type="button"

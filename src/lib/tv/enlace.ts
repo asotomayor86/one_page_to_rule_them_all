@@ -15,6 +15,7 @@ export type DeMovil =
 
 export type DeTele =
   | { t: "p" | "cierra" | "sustituido" }
+  | { t: "secreto"; secreto: string }
   | { t: "campo"; valor: string; tipo: string; nombre: string }
   | { t: "opciones"; nombre: string; lista: string[]; actual: number };
 
@@ -28,6 +29,28 @@ export function nuevoSecreto(): string {
     b.toString(16).padStart(2, "0"),
   ).join("");
 }
+
+/**
+ * Código corto para escribirlo a mano si el lector de QR falla. Solo sirve para que
+ * la tele entregue el secreto: caduca a los pocos minutos y al conectar un móvil.
+ */
+const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const LARGO_CODIGO = 6;
+export const CADUCA_CODIGO_MS = 10 * 60 * 1000;
+export const idCodigo = (codigo: string) => `gamehub-tv-c-${codigo}`;
+
+export function nuevoCodigo(): string {
+  let c = "";
+  while (c.length < LARGO_CODIGO) {
+    const b = crypto.getRandomValues(new Uint8Array(1))[0];
+    // Se descartan los valores altos para que todas las letras salgan igual.
+    if (b < 256 - (256 % LETRAS.length)) c += LETRAS[b % LETRAS.length];
+  }
+  return c;
+}
+
+export const limpiarCodigo = (s: string) =>
+  s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, LARGO_CODIGO);
 
 export const esSecreto = (s: string) => /^[0-9a-f]{32}$/.test(s);
 

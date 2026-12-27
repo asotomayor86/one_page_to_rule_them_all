@@ -76,6 +76,21 @@
   font-size: clamp(1.1rem, 3vmin, 2rem);
   line-height: 1.35;
 }
+.portada .codigo {
+  margin-top: 1.6vmin;
+  font-size: clamp(0.95rem, 2.5vmin, 1.6rem);
+  color: #cfc8ea;
+}
+.codigo b {
+  font-weight: 600;
+  color: #fff;
+}
+.codigo strong {
+  font-size: 1.35em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #f5c451;
+}
 .esquina {
   position: fixed;
   z-index: 10;
@@ -207,6 +222,36 @@
   max-width: 24rem;
   min-height: 3em;
   color: #b8b2d4;
+}
+.entrada {
+  width: 100%;
+  max-width: 20rem;
+  display: grid;
+  gap: 12px;
+}
+.entrada input {
+  width: 100%;
+  min-height: 64px;
+  border: 2px solid #7c5cff;
+  border-radius: 14px;
+  background: #1a1330;
+  color: #fff;
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.entrada input::placeholder {
+  color: #5d5486;
+}
+.entrada button:disabled {
+  background: #2a2148;
+  color: #a79fcb;
+}
+.entrada p {
+  color: #ffb3a6;
 }
 .mando {
   display: flex;

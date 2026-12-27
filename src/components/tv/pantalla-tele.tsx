@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { DataConnection, Peer } from "peerjs";
 import {
+  CADUCA_CODIGO_MS,
+  idCodigo,
   idPeer,
+  nuevoCodigo,
   LATIDO_MS,
   nuevoSecreto,
   opcionesPeer,
@@ -36,6 +39,7 @@ export function PantallaTele() {
   const escala = useRef(1);
   const [estado, setEstado] = useState<Estado>("preparando");
   const [qr, setQr] = useState("");
+  const [codigo, setCodigo] = useState("");
   const [oculto, setOculto] = useState(false);
   const [aviso, setAviso] = useState("");
   const [pregunta, setPregunta] = useState<{ texto: string; aceptar: () => void } | null>(null);
@@ -208,8 +212,40 @@ export function PantallaTele() {
     }
     abrir().catch(() => vivo && setEstado("sin-servicio"));
 
+    // Segunda vía, sin QR: un código corto que solo entrega el secreto.
+    let porCodigo: Peer | null = null;
+    let creado = 0;
+    const cerrarCodigo = () => {
+      porCodigo?.destroy();
+      porCodigo = null;
+      if (vivo) setCodigo("");
+    };
+    async function abrirCodigo() {
+      creado = Date.now();
+      const { Peer: P } = await import("peerjs");
+      if (!vivo || movil) return;
+      const c = nuevoCodigo();
+      const p = (porCodigo = new P(idCodigo(c), opcionesPeer()));
+      p.on("open", () => {
+        if (vivo && p === porCodigo) setCodigo(c);
+      });
+      p.on("connection", (con) => {
+        con.on("open", () => con.send({ t: "secreto", secreto } satisfies DeTele));
+      });
+      const otro = () => {
+        if (p === porCodigo) cerrarCodigo();
+      };
+      p.on("error", otro);
+      p.on("disconnected", otro);
+    }
+    void abrirCodigo().catch(() => {});
+
     const vigila = setInterval(() => {
       raton.ventana(); // deja lista cada página nueva del iframe
+      if (movil) {
+        if (porCodigo) cerrarCodigo();
+      } else if (porCodigo && Date.now() - creado > CADUCA_CODIGO_MS) cerrarCodigo();
+      else if (!porCodigo && Date.now() - creado > 5000) void abrirCodigo().catch(() => {});
       if (movil && Date.now() - latido > SIN_LATIDO_MS) {
         const viejo = movil;
         desconectar();
@@ -222,6 +258,7 @@ export function PantallaTele() {
       clearInterval(vigila);
       clearTimeout(espera);
       peer?.destroy();
+      porCodigo?.destroy();
     };
   }, []);
 
@@ -286,6 +323,15 @@ export function PantallaTele() {
             <div>
               {!pequeno && <h1>Usa el móvil como ratón</h1>}
               <p>{mensaje}</p>
+              {codigo && (
+                <p className={css.codigo}>
+                  {pequeno ? "O" : "¿No te funciona? Abre"} <b>gamehub.family/mando</b>{" "}
+                  {pequeno ? "→" : "en el móvil y escribe"}{" "}
+                  <strong>
+                    {codigo.slice(0, 3)} {codigo.slice(3)}
+                  </strong>
+                </p>
+              )}
               {!pequeno && (
                 <div className={css.botones}>
                   {completa === false && (
