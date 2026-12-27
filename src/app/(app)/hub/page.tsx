@@ -10,6 +10,7 @@ import { listarPerfiles } from "@/db/queries/admin";
 import { getTournamentsForUser } from "@/db/queries/tournaments";
 import { Card, SeccionTitulo } from "@/components/ui";
 import { RoomCard } from "@/components/room-card";
+import { EnlaceMando } from "@/components/tv/enlace-mando";
 import { JuegosPortada } from "@/components/juegos-portada";
 import { PresentacionBots } from "@/components/presentacion-bots";
 import { juegoPortada } from "@/lib/iconos-juegos";
@@ -158,6 +159,8 @@ export default async function HubPage() {
           </Link>
         </div>
       </Card>
+
+      <EnlaceMando />
     </>
   );
 }

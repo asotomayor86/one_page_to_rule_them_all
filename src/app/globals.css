@@ -483,3 +483,33 @@ a {
 .bot-nivel i[data-on] {
   background: var(--bot);
 }
+
+/* --- Portada: acceso al mando de la tele --- */
+.enlace-mando {
+  width: fit-content;
+  margin: 2rem auto 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  color: var(--texto);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.enlace-mando img {
+  display: block;
+  transition: transform 0.15s ease;
+}
+.enlace-mando:hover img {
+  transform: scale(1.05);
+}
+.enlace-mando:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .enlace-mando img {
+    transition: none;
+  }
+}
