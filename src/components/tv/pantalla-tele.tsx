@@ -54,14 +54,15 @@ export function PantallaTele() {
 
   useEffect(() => {
     const medir = () => {
-      const e = innerWidth / ANCHO;
+      // Los juegos party se adaptan solos a la tele: a su tamaño real, sin ampliar
+      const e = enParty ? 1 : innerWidth / ANCHO;
       escala.current = e;
       setMedida({ w: innerWidth / e, h: innerHeight / e, e });
     };
     medir();
     addEventListener("resize", medir);
     return () => removeEventListener("resize", medir);
-  }, []);
+  }, [enParty]);
 
   useEffect(() => {
     // La app de tele ya va a pantalla completa.
