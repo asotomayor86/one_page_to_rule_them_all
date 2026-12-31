@@ -39,6 +39,7 @@ const FICHAS: Ficha[] = [
   { patron: /bolos/i, imagen: "bolos" },
   { patron: /bingo/i, imagen: "bingo" },
   { patron: /bomba/i, imagen: "bomba" },
+  { patron: /minigolf/i, imagen: "minigolf" },
 ];
 
 export type JuegoPortada = {

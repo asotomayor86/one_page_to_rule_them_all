@@ -87,6 +87,11 @@ const nextConfig: NextConfig = {
           source: "/bomba/:path*",
           destination: "https://pasa-la-bomba-five.vercel.app/:path*",
         },
+        // Minigolf (juego party): igual que bolos y bingo. El dominio lleva «-kappa».
+        {
+          source: "/minigolf/:path*",
+          destination: "https://minigolf-kappa.vercel.app/:path*",
+        },
         // Cronos es Next.js con basePath="/cronos": CONSERVAMOS el prefijo en el
         // destino (sus assets viven en /cronos/_next/...).
         {
